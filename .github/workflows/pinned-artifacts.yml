@@ -45,6 +45,8 @@ jobs:
           "$BIN" version
           "$BIN" version | grep -F "${SING_BOX_TAG#v}"
           "$BIN" version | grep -F "$SING_BOX_COMMIT"
+          "$BIN" generate schema > sing-box-config.schema.json
+          python -c "import json; json.load(open('sing-box-config.schema.json', encoding='utf-8'))"
           cat > smoke-config.json <<'JSON'
           {
             "log": { "level": "error" },
@@ -116,6 +118,7 @@ jobs:
           javap -classpath libbox-classes.jar -public io.nekohasekai.libbox.CommandServerHandler | tee command-handler-api.txt
           javap -classpath libbox-classes.jar -public io.nekohasekai.libbox.PlatformInterface | tee platform-api.txt
           javap -classpath libbox-classes.jar -public io.nekohasekai.libbox.SetupOptions | tee setup-options-api.txt
+          javap -classpath libbox-classes.jar -private io.nekohasekai.libbox.SetupOptions | tee setup-options-private-api.txt
           javap -classpath libbox-classes.jar -public io.nekohasekai.libbox.Libbox | tee libbox-api.txt
           grep -F "startOrReloadService" command-server-api.txt
           grep -F "closeService" command-server-api.txt

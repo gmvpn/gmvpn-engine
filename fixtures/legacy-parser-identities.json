@@ -5,7 +5,7 @@
     "server": "vless.example.invalid",
     "port": 443,
     "security": "reality",
-    "pbk": "fixture-public-key",
+    "pbk": "jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0",
     "sid": "0123456789abcdef",
     "spx": null,
     "sni": "www.example.invalid",

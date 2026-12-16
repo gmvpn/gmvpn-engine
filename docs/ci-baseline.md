@@ -8,7 +8,7 @@ This snapshot records the latest relevant successful CI evidence inspected durin
 | GoatVPN app | `b182d282edb98e3d1ba8fb775ce10bfd089c33f1` | 2026-12-15 | Android debug assembly passed |
 | GM Probe | `b182d282edb98e3d1ba8fb775ce10bfd089c33f1` | 2026-12-15 | Probe unit-test task and debug APK assembly passed |
 | GM Engine contracts | `1ec9f56baf723e8a09362ea84e9a8e87d84f42f0` | 2026-12-16 | Contract schema and sanitized fixture tests passed |
-| GM Engine pinned artifacts | `35c08b0b319db8a42f34febfa02b673272e679eb` | 2026-12-16 | Server digest/version/revision, config check, live local SOCKS5 handshake, AAR digest/archive/ABI, and exact public API signature checks passed |
+| GM Engine pinned artifacts | `3d56aa3c273120050c720736f7a8cf02359c036c` | 2026-12-16 | Server digest/version/revision, generated 1.14.9 config schema, config check, live local SOCKS5 handshake, AAR digest/archive/ABI, and exact public API/setup signature checks passed |
 
 ## Scope limitations
 

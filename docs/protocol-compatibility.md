@@ -36,3 +36,31 @@ For every supported input form, maintain sanitized golden fixtures for:
 - IPv4 and IPv6 behavior where applicable.
 
 A protocol is not eligible for cutover based only on successful JSON generation.
+
+
+## Implemented reference mapping (Backend parser -> canonical descriptor)
+
+The Python reference adapter lives at `reference/python/gm_engine/singbox.py`. It accepts the normalized identity object returned by the inspected Backend `app/config_parser.py` and uses an explicit per-protocol key map. The current sanitized source-to-canonical vectors are in `fixtures/legacy-parser-identities.json`; their expected descriptors are in `fixtures/proxy-descriptors.json`.
+
+Key aliases covered by golden tests:
+
+| Backend parser key | Canonical descriptor key |
+|---|---|
+| `pbk` / `sid` / `spx` | `publicKey` / `shortId` / `spiderX` |
+| `type` / `network` | `transport` |
+| `tls` / `fp` | `security` / `fingerprint` |
+| `aid` | `alterId` |
+| `plugin_opts` | `pluginOptions` |
+| `protocol_param_type` / `protocol_param` | `ssrProtocol` / `ssrProtocolParam` |
+| `obfs-password` | `obfsPassword` |
+| `pcs` / `vcn` | `pinnedPeerCertificateSha256` / `verifyPeerCertificateByName` |
+
+Unknown non-empty parser keys fail with `UNSUPPORTED_FEATURE`. The conversion layer does not silently drop parser fields.
+
+## Current sing-box reference renderer coverage
+
+The reference renderer creates a single outbound for VLESS, VMess, Trojan, Shadowsocks and Hysteria2. It also creates a minimal local SOCKS5 configuration for isolated core checks. SSR is deliberately rejected with `UNSUPPORTED_PROTOCOL` because sing-box 1.14.9 has no equivalent SSR outbound in the reviewed protocol set.
+
+Explicitly unsupported fields include Reality `spiderX`, VMess `seed`/unsupported header modes, Trojan fields without a direct sing-box mapping, Hysteria2 certificate pin/verification aliases and legacy congestion strings. These must stay on the Xray path or be separately mapped and validated; they are not discarded.
+
+Golden tests compare parser identities to canonical descriptors and canonical descriptors to sing-box JSON. CI additionally runs the generated configurations through the exact pinned sing-box 1.14.9 `check` command. A successful config check establishes schema/option acceptance only, not server connectivity or Xray parity.

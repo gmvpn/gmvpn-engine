@@ -45,7 +45,7 @@ jobs:
           "$BIN" version
           "$BIN" version | grep -F "${SING_BOX_TAG#v}"
           "$BIN" version | grep -F "$SING_BOX_COMMIT"
-          "$BIN" generate schema > sing-box-config.schema.json
+          "$BIN" schema > sing-box-config.schema.json
           python -c "import json; json.load(open('sing-box-config.schema.json', encoding='utf-8'))"
           cat > smoke-config.json <<'JSON'
           {

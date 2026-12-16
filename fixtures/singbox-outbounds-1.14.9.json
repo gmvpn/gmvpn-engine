@@ -1,0 +1,69 @@
+[
+  {
+    "type": "vless",
+    "tag": "proxy",
+    "server": "vless.example.invalid",
+    "server_port": 443,
+    "uuid": "00000000-0000-0000-0000-000000000001",
+    "flow": "xtls-rprx-vision",
+    "tls": {
+      "enabled": true,
+      "server_name": "www.example.invalid",
+      "utls": {"enabled": true, "fingerprint": "chrome"},
+      "reality": {
+        "enabled": true,
+        "public_key": "fixture-public-key",
+        "short_id": "0123456789abcdef"
+      }
+    }
+  },
+  {
+    "type": "vmess",
+    "tag": "proxy",
+    "server": "vmess.example.invalid",
+    "server_port": 443,
+    "uuid": "00000000-0000-0000-0000-000000000002",
+    "security": "auto",
+    "alter_id": 0,
+    "tls": {"enabled": true, "server_name": "vmess.example.invalid"},
+    "transport": {
+      "type": "ws",
+      "path": "/ws",
+      "headers": {"Host": "cdn.example.invalid"}
+    }
+  },
+  {
+    "type": "trojan",
+    "tag": "proxy",
+    "server": "trojan.example.invalid",
+    "server_port": 443,
+    "password": "fixture-only-password",
+    "tls": {"enabled": true, "server_name": "trojan.example.invalid"},
+    "transport": {"type": "grpc", "service_name": "fixture"}
+  },
+  {
+    "type": "shadowsocks",
+    "tag": "proxy",
+    "server": "ss.example.invalid",
+    "server_port": 8388,
+    "method": "2022-blake3-aes-128-gcm",
+    "password": "fixture-only-password",
+    "plugin": "v2ray-plugin",
+    "plugin_opts": "mode=websocket;tls=true"
+  },
+  {
+    "type": "hysteria2",
+    "tag": "proxy",
+    "server": "hy2.example.invalid",
+    "server_port": 443,
+    "password": "fixture-only-auth",
+    "obfs": {"type": "salamander", "password": "fixture-only-password"},
+    "up_mbps": 20,
+    "down_mbps": 100,
+    "tls": {
+      "enabled": true,
+      "server_name": "hy2.example.invalid",
+      "alpn": ["h3"]
+    }
+  }
+]

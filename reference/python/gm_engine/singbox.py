@@ -62,7 +62,20 @@ def _tls(d: dict[str, Any], *, reality_allowed: bool = True) -> dict[str, Any] |
             raise ConversionError("INVALID_CONFIG", "alpn")
         result["alpn"] = list(d["alpn"])  # preserve preference order
     if _present(d, "fingerprint"):
-        result["utls"] = {"enabled": True, "fingerprint": d["fingerprint"]}
+        fingerprint = str(d["fingerprint"]).strip().lower()
+        if fingerprint == "unsafe":
+            raise ConversionError("UNSUPPORTED_FEATURE", "fingerprint_unsafe")
+        supported_fingerprints = {
+            "chrome", "firefox", "edge", "safari", "360", "qq",
+            "ios", "android", "random", "randomized",
+        }
+        if fingerprint not in supported_fingerprints:
+            raise ConversionError("UNSUPPORTED_FEATURE", "fingerprint")
+        result["utls"] = {"enabled": True, "fingerprint": fingerprint}
+    elif security == "reality":
+        # Xray's Reality client defaults to Chrome uTLS when fp is omitted.
+        # sing-box requires an explicit uTLS client for Reality.
+        result["utls"] = {"enabled": True, "fingerprint": "chrome"}
     if security == "reality":
         if not reality_allowed:
             raise ConversionError("UNSUPPORTED_FEATURE", "reality")
@@ -80,7 +93,13 @@ def _tls(d: dict[str, Any], *, reality_allowed: bool = True) -> dict[str, Any] |
 def _transport(d: dict[str, Any]) -> dict[str, Any] | None:
     kind = (d.get("transport") or "tcp").lower()
     if kind == "tcp":
-        _reject(d, ("host", "path", "serviceName", "headerType", "authority", "mode"))
+        header_type = str(d.get("headerType") or "").strip().lower()
+        if header_type not in {"", "none"}:
+            raise ConversionError("UNSUPPORTED_FEATURE", "tcp_header")
+        # Xray share links often carry stale host/path values even when the
+        # selected network is raw TCP. Those values do not participate in the
+        # TCP transport and are intentionally not copied into sing-box.
+        _reject(d, ("serviceName", "authority", "mode"))
         return None
     if kind not in SUPPORTED_TRANSPORTS:
         raise ConversionError("UNSUPPORTED_FEATURE", "transport")
@@ -184,11 +203,28 @@ def normalize_legacy_identity(identity: dict[str, Any]) -> dict[str, Any]:
             continue
         if key == "insecure" and value is False:
             continue
+        if key == "aid" and protocol == "vmess":
+            try:
+                value = int(value)
+            except (TypeError, ValueError):
+                raise ConversionError("INVALID_CONFIG", "alterId") from None
+            if value < 0:
+                raise ConversionError("INVALID_CONFIG", "alterId")
+        if key == "fp":
+            value = str(value).strip().lower()
+        if key == "type" and protocol == "vless" and str(value).lower() == "raw":
+            value = "tcp"
         result[field_map[key]] = value
 
-    # Backend parser emits tls=none for VMess links without TLS.
-    if protocol == "vmess" and identity.get("tls") == "none":
-        result["security"] = "none"
+    # Backend parser emits tls=none for VMess links without TLS. In this
+    # state Xray ignores SNI/ALPN/fingerprint; retaining them would make the
+    # strict sing-box renderer reject otherwise equivalent non-TLS links.
+    security = str(result.get("security") or "").strip().lower()
+    if security in {"", "none", "auto"}:
+        for key in ("sni", "fingerprint", "alpn"):
+            result.pop(key, None)
+        if security == "":
+            result["security"] = "none"
 
     return result
 

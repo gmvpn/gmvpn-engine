@@ -1,27 +1,43 @@
 # Migration plan
 
-## Phase 0 — audit and baseline (current)
+## Phase 0 — audit and baseline (in progress)
 
 No production engine switch.
 
-1. Enumerate source files, dependencies, workflows, secrets/variables (names only), and build entry points.
-2. Trace all Backend queues, database transitions, batch issue/report contracts, and publication decisions.
-3. Trace Probe network binding, lease lifecycle, cancellation, persistence, retry, and verdict logic.
-4. Trace GoatVPN service/TUN lifecycle, config conversion, schedulers, DNS/routing, tests, and diagnostics.
-5. Capture representative redacted configs and Xray baseline outputs.
-6. Define compatibility and rollback gates.
+Completed:
+- Enumerated the main source trees and current CI entry points for Backend, GoatVPN app, Probe, and Backend Runner.
+- Inspected Backend config parser, core selection, outbound builders, key test lifecycle paths, and SQLite schema/state transitions.
+- Inspected Probe runner, tri-state verdict, speed policy, cellular-bound test lifecycle, and Android module/build configuration.
+- Inspected GoatVPN's shared Xray converter and identified the production VPN, test, scheduler, DNS, maintenance, and IP-family surfaces that require deeper review.
+- Recorded the first protocol compatibility matrix, test-profile baseline, and source behavior inventory.
+- Captured the existing Xray Android build success for both GoatVPN and Probe as the currently visible CI baseline.
+
+Still required:
+1. Complete all Backend parser and outbound builder branches, queue transitions, result validation, and test coverage review.
+2. Complete Probe queue/client/service, secure storage, boot/crash recovery, and network-binding audit.
+3. Complete GoatVPN bridge/service/maintenance/data-layer lifecycle and test inventory.
+4. Capture current Backend unit-test workflow results and representative redacted Xray test outputs.
+5. Produce complete sanitized parser/converter golden vectors.
 
 **Exit gate:** reviewed audit documents and reproducible baseline tests for all three components.
 
-## Phase 1 — shared engine foundation
+## Phase 1 — shared engine foundation (contracts and artifacts started)
 
-1. Pin sing-box and Android libbox to the same exact upstream release.
-2. Add provenance-verified build scripts for server binary and Android libbox.
-3. Define canonical config, error, test profile, and result contracts.
-4. Add golden test vectors and schema validation.
-5. Build a minimal non-production smoke-test harness.
+Completed:
+- Pinned sing-box 1.14.9 and libbox 1.14.9 with resolved source tags/commits.
+- Recorded SHA-256 digests for the Linux amd64 server release and Android libbox AAR.
+- Added canonical proxy descriptor and structured test-result JSON Schemas.
+- Added synthetic descriptors for the six protocols recognized by the legacy Backend parser.
+- Added contract validation tests and a GitHub Actions workflow; the contract validation run passed.
+- Added a pinned-artifact workflow; the first corrected run successfully verified the server release version/revision, both artifact digests, and the AAR archive/native ABI contents.
 
-**Exit gate:** server and Android artifacts are reproducible, version-matched, and pass config validation and smoke tests.
+Still required:
+1. Verify the libbox API surface, ABI, Android/Gradle toolchain, license and dependency implications.
+2. Implement and compile the actual Backend and Android adapters.
+3. Add complete parser-to-descriptor and descriptor-to-native-config golden vectors.
+4. Build server and Android smoke tests that start/stop the engine and exercise proxy traffic.
+
+**Exit gate:** server and Android artifacts are version-matched, provenance-verified, integrated in isolated adapters, and pass config validation and smoke tests.
 
 ## Phase 2 — Probe shadow execution
 

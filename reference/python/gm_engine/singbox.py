@@ -133,7 +133,7 @@ def render_outbound(descriptor: dict[str, Any]) -> dict[str, Any]:
         "schemaVersion", "protocol", "server", "port", "security", "tls",
         "sni", "fingerprint", "alpn", "insecure", "transport", "host", "path",
         "serviceName", "headerType", "authority", "mode", "publicKey", "shortId",
-        "spiderX", "pinnedPeerCertificateSha256", "verifyPeerCertificateByName",
+        "pinnedPeerCertificateSha256", "verifyPeerCertificateByName",
         "pinSHA256", "ech", "seed", "congestion",
     }
     for key, value in d.items():
@@ -163,7 +163,7 @@ def render_outbound(descriptor: dict[str, Any]) -> dict[str, Any]:
         out["uuid"] = _required(d, "uuid")
         out["security"] = d.get("cipher") or "auto"
         if out["security"] not in {"auto", "none", "zero", "aes-128-gcm",
-                                    "chacha20-poly1305", "aes-128-ctr"}:
+                                    "chacha20-poly1305", "aes-128-ctr", "aes-128-cfb"}:
             raise ConversionError("UNSUPPORTED_FEATURE", "cipher")
         alter_id = d.get("alterId", 0)
         if not isinstance(alter_id, int) or alter_id < 0:
@@ -218,7 +218,7 @@ def render_outbound(descriptor: dict[str, Any]) -> dict[str, Any]:
         "shortId", "spiderX", "plugin", "pluginOptions", "obfs", "obfsPassword",
         "up", "down", "insecure", "headerType", "authority", "mode",
         "pinnedPeerCertificateSha256", "verifyPeerCertificateByName", "pinSHA256",
-        "ech", "seed", "congestion",
+        "ech", "seed",
     }
     for key, value in d.items():
         if key not in consumed and value is not None:

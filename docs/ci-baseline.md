@@ -18,3 +18,5 @@ This snapshot records the latest relevant successful CI evidence inspected durin
 - Artifact validation confirms the pinned libbox AAR packaging and public signatures, not a compiled GM Android adapter or full runtime interoperability.
 - No Xray-vs-sing-box shadow comparison has been run.
 - No production source repository has been modified by this migration yet.
+
+| GM Engine converter golden tests | `0db6bde8bf78a487303187d9292afb70fe752073` | 2026-12-16 | 17 unit tests passed; all five supported protocol configs passed sing-box 1.14.9 config validation; SSR correctly returns UNSUPPORTED_PROTOCOL |

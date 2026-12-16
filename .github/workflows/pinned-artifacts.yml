@@ -103,6 +103,12 @@ jobs:
                       process.kill()
                       process.wait()
           PY
+      - name: Upload pinned sing-box configuration schema
+        uses: actions/upload-artifact@v4
+        with:
+          name: sing-box-1.14.9-config-schema
+          path: sing-box-config.schema.json
+          retention-days: 30
       - name: Download and verify Android libbox AAR
         run: |
           set -euo pipefail
@@ -125,5 +131,11 @@ jobs:
           grep -F "openTun" platform-api.txt
           grep -F "autoDetectInterfaceControl" platform-api.txt
           grep -F "newCommandServer" libbox-api.txt
+          grep -F "checkConfig" libbox-api.txt
+          grep -F "parseConfig" libbox-api.txt
+          grep -F "generateConfigSchema" libbox-api.txt
+          grep -F "setBasePath" setup-options-private-api.txt
+          grep -F "setWorkingPath" setup-options-private-api.txt
+          grep -F "setTempPath" setup-options-private-api.txt
           grep -F "setup(" libbox-api.txt
           grep -F "version()" libbox-api.txt

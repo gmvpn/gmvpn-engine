@@ -31,6 +31,8 @@ Initial pinned candidate: **sing-box 1.14.9** for both the server core and Andro
 - [Legacy Backend parser identity fixtures](fixtures/legacy-parser-identities.json)
 - [sing-box 1.14.9 outbound golden vectors](fixtures/singbox-outbounds-1.14.9.json)
 - [Python reference normalizer and renderer](reference/python/gm_engine/singbox.py)
+- [Shared Kotlin renderer and Android AAR module](engine-kotlin/engine-android/build.gradle.kts)
+- [Android library integration contract](docs/android-library-integration.md)
 - [Synthetic Probe result fixture](fixtures/test-result-probe.json)
 
 The initial fixtures are synthetic and contain no production credentials. Contract JSON validation runs in GitHub Actions through [contract-validation.yml](.github/workflows/contract-validation.yml).

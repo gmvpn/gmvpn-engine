@@ -110,6 +110,8 @@ jobs:
       - name: Render and validate every supported protocol golden config
         run: |
           set -euo pipefail
+          BIN="$(find server-core -type f -name sing-box -perm -u+x | head -n 1)"
+          test -n "$BIN"
           mkdir rendered-configs
           PYTHONPATH=reference/python python - <<'PY'
           import json

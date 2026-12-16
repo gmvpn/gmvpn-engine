@@ -54,6 +54,20 @@ class SingBoxGoldenTests(unittest.TestCase):
             render_outbound(trojan)
         self.assertEqual(raised.exception.code, "UNSUPPORTED_FEATURE")
 
+    def test_reality_spider_x_is_rejected_until_supported(self):
+        vless = next(d for d in self.descriptors if d["protocol"] == "vless")
+        vless["spiderX"] = "/"
+        with self.assertRaises(ConversionError) as raised:
+            render_outbound(vless)
+        self.assertEqual(raised.exception.code, "UNSUPPORTED_FEATURE")
+
+    def test_unmapped_hysteria_congestion_is_rejected(self):
+        hy2 = next(d for d in self.descriptors if d["protocol"] == "hysteria2")
+        hy2["congestion"] = "bbr"
+        with self.assertRaises(ConversionError) as raised:
+            render_outbound(hy2)
+        self.assertEqual(raised.exception.code, "UNSUPPORTED_FEATURE")
+
     def test_invalid_port_is_rejected(self):
         trojan = next(d for d in self.descriptors if d["protocol"] == "trojan")
         trojan["port"] = 70000

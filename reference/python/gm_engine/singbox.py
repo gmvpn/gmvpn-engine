@@ -220,9 +220,6 @@ def normalize_legacy_identity(identity: dict[str, Any]) -> dict[str, Any]:
     # state Xray ignores SNI/ALPN/fingerprint; retaining them would make the
     # strict sing-box renderer reject otherwise equivalent non-TLS links.
     security = str(result.get("security") or "").strip().lower()
-    if not security:
-        security = "tls" if protocol in {"trojan", "hysteria2"} else "none"
-        result["security"] = security
     if security in {"none", "auto"}:
         for key in ("sni", "fingerprint", "alpn"):
             result.pop(key, None)
@@ -319,8 +316,9 @@ def render_outbound(descriptor: dict[str, Any]) -> dict[str, Any]:
                     raise ConversionError("UNSUPPORTED_FEATURE", source)
                 out[target] = int(numeric)
 
-    if protocol == "hysteria2" and not _present(d, "security"):
-        d["security"] = "tls"  # Hysteria2 requires TLS by protocol definition.
+    if protocol in {"trojan", "hysteria2"} and not _present(d, "security"):
+        # Trojan and Hysteria2 use TLS by protocol definition when omitted.
+        d["security"] = "tls"
     tls = _tls(d, reality_allowed=(protocol == "vless"))
     if protocol == "hysteria2" and tls is None:
         raise ConversionError("INVALID_CONFIG", "tls")

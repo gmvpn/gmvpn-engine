@@ -7,6 +7,10 @@ on:
     paths:
       - "toolchain/artifacts.env"
       - ".github/workflows/pinned-artifacts.yml"
+      - "reference/python/**"
+      - "fixtures/proxy-descriptors.json"
+      - "fixtures/singbox-outbounds-1.14.9.json"
+      - "contracts/proxy-config.schema.json"
   pull_request:
     paths:
       - "toolchain/artifacts.env"
@@ -103,6 +107,27 @@ jobs:
                       process.kill()
                       process.wait()
           PY
+      - name: Render and validate every supported protocol golden config
+        run: |
+          set -euo pipefail
+          mkdir rendered-configs
+          PYTHONPATH=reference/python python - <<'PY'
+          import json
+          from pathlib import Path
+          from gm_engine.singbox import render_config
+
+          descriptors = json.loads(Path("fixtures/proxy-descriptors.json").read_text())
+          for descriptor in descriptors:
+              if descriptor["protocol"] == "shadowsocksr":
+                  continue
+              path = Path("rendered-configs") / f'{descriptor["protocol"]}.json'
+              path.write_text(json.dumps(render_config(descriptor), indent=2) + "\\n")
+              print(f"Rendered {descriptor['protocol']}")
+          PY
+          while IFS= read -r config; do
+            echo "Checking $config"
+            "$BIN" check -c "$config"
+          done < <(find rendered-configs -type f -name '*.json' | sort)
       - name: Upload pinned sing-box configuration schema
         uses: actions/upload-artifact@v4
         with:

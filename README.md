@@ -19,6 +19,8 @@ Initial pinned candidate: **sing-box 1.14.9** for both the server core and Andro
 - [Canonical proxy descriptor schema](contracts/proxy-config.schema.json)
 - [Structured test-result schema](contracts/test-result.schema.json)
 - [Engine adapter/lifecycle contract](docs/engine-api-contract.md)
+- [Pinned server/libbox artifact provenance](docs/build-provenance.md)
+- [Artifact digest manifest](toolchain/artifacts.env)
 - [Protocol compatibility matrix and fallback rules](docs/protocol-compatibility.md)
 - [Observed Backend and Probe test-profile baseline](docs/test-profile-baseline.md)
 - [Legacy behavior inventory](docs/legacy-behavior-inventory.md)

@@ -80,6 +80,7 @@
     "tls": {
       "type": [
         "string",
+        "boolean",
         "null"
       ]
     },

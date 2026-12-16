@@ -13,12 +13,13 @@ The AAR's own classes.jar was inspected with javap in CI (not inferred from a ne
 Verified types and methods include:
 
 - `Libbox.setup(SetupOptions)`, `Libbox.version()`, `Libbox.checkConfig(String)`, `Libbox.parseConfig(String)`, and `Libbox.generateConfigSchema()`.
+- Pinned `SetupOptions` exposes base, working, and temp paths; Android stack fix; command-server listen port/secret; debug/log limits; app version/marketing version; crash report source; OOM controls; power reporting; and platform metadata.
 - `Libbox.newCommandServer(CommandServerHandler, PlatformInterface)`.
 - `CommandServer.start()`, `startOrReloadService(String, OverrideOptions)`, `closeService()`, `close()`, `pause()`, and `wake()`.
 - `CommandServerHandler` callbacks for service stop/reload, system proxy state, native crash trigger, debug messages, and SSH agent.
 - `PlatformInterface` callbacks for `openTun(TunOptions)`, socket/interface protection, interface enumeration and monitoring, connection-owner lookup, local DNS transport, notifications, shell sessions, Wi-Fi state, and neighbor monitoring.
 
-The exact pinned `PlatformInterface` has a substantially larger surface than a simple core-start function. The full public signatures are emitted in the Pinned artifact validation workflow logs and should be treated as the API reference for this AAR.
+The exact pinned `PlatformInterface` has a substantially larger surface than a simple core-start function. The full public signatures are emitted in the Pinned artifact validation workflow logs and should be treated as the API reference for this AAR. CI asserts the lifecycle, TUN, setup, config validation, and schema methods to detect unexpected API drift. The exact-version config schema is generated from the downloaded server binary and uploaded as a workflow artifact.
 
 ## Important conversion finding
 

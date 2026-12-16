@@ -28,6 +28,9 @@ Initial pinned candidate: **sing-box 1.14.9** for both the server core and Andro
 - [Observed Backend and Probe test-profile baseline](docs/test-profile-baseline.md)
 - [Legacy behavior inventory](docs/legacy-behavior-inventory.md)
 - [Sanitized protocol descriptor fixtures](fixtures/proxy-descriptors.json)
+- [Legacy Backend parser identity fixtures](fixtures/legacy-parser-identities.json)
+- [sing-box 1.14.9 outbound golden vectors](fixtures/singbox-outbounds-1.14.9.json)
+- [Python reference normalizer and renderer](reference/python/gm_engine/singbox.py)
 - [Synthetic Probe result fixture](fixtures/test-result-probe.json)
 
 The initial fixtures are synthetic and contain no production credentials. Contract JSON validation runs in GitHub Actions through [contract-validation.yml](.github/workflows/contract-validation.yml).
@@ -53,4 +56,4 @@ The initial fixtures are synthetic and contain no production credentials. Contra
 - `docs/architecture.md` — target shared-engine boundaries.
 - `docs/migration-plan.md` — phased migration and acceptance gates.
 
-The platform runtime adapters are not implemented yet. They will be added only after the remaining source audit and sing-box/libbox compatibility checks establish safe interfaces.
+The Python reference normalizer/renderer and protocol golden tests are implemented. The production Backend, Probe and GoatVPN adapters are not wired to this reference implementation yet. They will be added only after the remaining source audit and sing-box/libbox compatibility checks establish safe interfaces.

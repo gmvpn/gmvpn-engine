@@ -6,20 +6,33 @@ A shared, version-pinned proxy execution and testing engine for:
 - **GM Probe** — Android probe execution and reporting.
 - **GoatVPN** — Android VPN runtime and diagnostics.
 
-This repository is the single source of truth for the engine version, cross-platform compatibility policy, shared configuration normalization, test semantics, result contracts, and migration gates.
+This repository is the single source of truth for engine version/provenance, canonical proxy descriptors, cross-platform compatibility policy, test semantics, result contracts, and migration gates.
 
 ## Current status
 
-**Phase 0 — audit and architecture baseline.** No production runtime has been migrated. Existing Xray integrations remain authoritative and must continue to work until each replacement passes its migration gates.
+**Phase 0 — source audit in progress; Phase 1 — contract foundation started.** No production runtime has been migrated. Existing Xray integrations remain authoritative and must continue to work until each replacement passes its migration gates.
 
-Initial pinned candidate: **sing-box 1.14.9** for both the server core and Android libbox. This is a candidate pin for compatibility work, not a claim that the integrations are already built or validated. See [VERSION](VERSION) and [the migration plan](docs/migration-plan.md).
+Initial pinned candidate: **sing-box 1.14.9** for both the server core and Android libbox. This is a candidate pin for compatibility work, not a claim that integrations are built or validated. See [VERSION](VERSION) and [the migration plan](docs/migration-plan.md).
+
+## Contracts
+
+- [Canonical proxy descriptor schema](contracts/proxy-config.schema.json)
+- [Structured test-result schema](contracts/test-result.schema.json)
+- [Engine adapter/lifecycle contract](docs/engine-api-contract.md)
+- [Protocol compatibility matrix and fallback rules](docs/protocol-compatibility.md)
+- [Observed Backend and Probe test-profile baseline](docs/test-profile-baseline.md)
+- [Legacy behavior inventory](docs/legacy-behavior-inventory.md)
+- [Sanitized protocol descriptor fixtures](fixtures/proxy-descriptors.json)
+- [Synthetic Probe result fixture](fixtures/test-result-probe.json)
+
+The initial fixtures are synthetic and contain no production credentials. Contract JSON validation runs in GitHub Actions through [contract-validation.yml](.github/workflows/contract-validation.yml).
 
 ## Non-negotiable migration rules
 
 1. Do not remove, overwrite, or silently change existing Backend, Probe, or GoatVPN capabilities.
 2. Keep the existing Xray path available during migration and until explicit acceptance of the replacement.
 3. Do not change queue cadence, thresholds, verdict semantics, subscription limits, or publication behavior as an incidental effect of changing the core.
-4. Keep server sing-box and Android libbox on the exact same upstream version and record the source commit/build provenance.
+4. Keep server sing-box and Android libbox on the exact same upstream version and record source commit/build provenance.
 5. Share schemas and test semantics; allow platform-specific lifecycle adapters where required.
 6. Treat unsupported or unconvertible input explicitly. Never silently drop a field or protocol.
 7. Do not commit credentials, private signing keys, subscription secrets, or device identifiers.
@@ -27,9 +40,12 @@ Initial pinned candidate: **sing-box 1.14.9** for both the server core and Andro
 
 ## Repository map
 
-- `VERSION` — pinned upstream engine version.
-- `docs/audit-baseline.md` — observed legacy architecture and capability inventory.
+- `VERSION` — pinned upstream engine candidate.
+- `contracts/` — versioned canonical input and output schemas.
+- `fixtures/` — sanitized golden-test inputs and synthetic outputs.
+- `tests/` — contract validation tests.
+- `docs/audit-baseline.md` and `docs/legacy-behavior-inventory.md` — observed legacy architecture and capabilities.
 - `docs/architecture.md` — target shared-engine boundaries.
 - `docs/migration-plan.md` — phased migration and acceptance gates.
 
-The implementation directories and contracts will be added only after the source audit defines their exact interfaces.
+The platform runtime adapters are not implemented yet. They will be added only after the remaining source audit and sing-box/libbox compatibility checks establish safe interfaces.

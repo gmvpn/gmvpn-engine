@@ -72,7 +72,6 @@
     ],
     "obfs": "salamander",
     "obfsPassword": "fixture-only-password",
-    "congestion": "bbr",
     "up": "20 Mbps",
     "down": "100 Mbps"
   }

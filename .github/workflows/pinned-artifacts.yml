@@ -82,8 +82,8 @@ jobs:
                   try:
                       with socket.create_connection(("127.0.0.1", 2080), timeout=0.25) as sock:
                           sock.settimeout(1)
-                          sock.sendall(b"\\x05\\x01\\x00")
-                          if sock.recv(2) != b"\\x05\\x00":
+                          sock.sendall(b"\x05\x01\x00")
+                          if sock.recv(2) != b"\x05\x00":
                               raise RuntimeError("Unexpected SOCKS5 greeting")
                           connected = True
                           break

@@ -1,0 +1,45 @@
+name: Pinned artifact validation
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "toolchain/artifacts.env"
+      - ".github/workflows/pinned-artifacts.yml"
+  pull_request:
+    paths:
+      - "toolchain/artifacts.env"
+      - ".github/workflows/pinned-artifacts.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download pinned sing-box server release
+        run: |
+          curl --fail --location --retry 3 "$SING_BOX_LINUX_AMD64_URL" --output sing-box.tar.gz
+          echo "$SING_BOX_LINUX_AMD64_SHA256  sing-box.tar.gz" | sha256sum --check
+          mkdir server-core
+          tar -xzf sing-box.tar.gz -C server-core
+          BIN="$(find server-core -type f -name sing-box -perm -u+x | head -n 1)"
+          test -n "$BIN"
+          "$BIN" version
+          "$BIN" version | grep -F "$SING_BOX_TAG"
+        env:
+          SING_BOX_TAG: v1.14.9
+          SING_BOX_LINUX_AMD64_URL: https://github.com/SagerNet/sing-box/releases/download/v1.14.9/sing-box-1.14.9-linux-amd64.tar.gz
+          SING_BOX_LINUX_AMD64_SHA256: 24cadd90f6907ea0c5786a7dd61a3bfc1aa6b6fd0c4455fcf8737b57f6018f33
+      - name: Download and verify Android libbox AAR
+        run: |
+          curl --fail --location --retry 3 "$LIBBOX_AAR_URL" --output libbox.aar
+          echo "$LIBBOX_AAR_SHA256  libbox.aar" | sha256sum --check
+          unzip -t libbox.aar
+          unzip -l libbox.aar | grep -E 'classes.jar|jni/arm64-v8a/.*\.so'
+        env:
+          LIBBOX_AAR_URL: https://github.com/singbox-android/libbox/releases/download/1.14.9/libbox.aar
+          LIBBOX_AAR_SHA256: 762fc56f5be9664cdd7783ce9296d2452c74d4cb3619f93abf3801f4b091dbac

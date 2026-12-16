@@ -33,7 +33,7 @@ Completed:
 - Added a strict Python reference adapter for Backend parser identity -> canonical descriptor -> sing-box 1.14.9 outbound.
 - Added sanitized parser identity and sing-box outbound golden fixtures for the six legacy parser protocols; SSR is explicitly rejected by the renderer while the other five have outbound vectors.
 - Added tests for alias normalization, ALPN ordering, invalid ports, unsupported features, and no-silent-drop behavior.
-- Added exact-version sing-box config checks for each supported protocol in CI; final pass is pending after fixture corrections.
+- Added exact-version sing-box config checks for each supported protocol in CI; all five supported protocol configs passed the pinned 1.14.9 checker after correcting invalid synthetic fixture credentials.
 
 Still required:
 1. Verify the libbox API surface, ABI, Android/Gradle toolchain, license and dependency implications.

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "engine": "sing-box",
+  "engineVersion": "1.14.9",
+  "profile": "probe",
+  "overallStatus": "PASS",
+  "health": {
+    "status": "PASS",
+    "target": "https://www.gstatic.com/generate_204",
+    "httpStatus": 204,
+    "ttfbMs": 120,
+    "bytesRead": 8192,
+    "durationMs": 260
+  },
+  "speed": {
+    "status": "PASS",
+    "target": "https://speed.cloudflare.com/__down?bytes=262144",
+    "bytesRead": 262144,
+    "targetBytes": 262144,
+    "throughputKbps": 850.5,
+    "ttfbMs": 180,
+    "transferDurationMs": 310
+  },
+  "directNetwork": {
+    "healthy": true,
+    "target": "https://cp.cloudflare.com/generate_204",
+    "throughputKbps": 12000.0
+  },
+  "network": {
+    "transport": "cellular",
+    "ipFamily": "ipv4",
+    "cellularBound": true
+  },
+  "startedAt": "2026-12-16T00:00:00Z",
+  "durationMs": 1200,
+  "diagnostics": {
+    "fixture": true,
+    "note": "Synthetic example only; not a measured result."
+  }
+}

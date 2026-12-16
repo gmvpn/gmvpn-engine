@@ -1,0 +1,78 @@
+[
+  {
+    "schemaVersion": 1,
+    "protocol": "vless",
+    "server": "vless.example.invalid",
+    "port": 443,
+    "uuid": "00000000-0000-0000-0000-000000000001",
+    "security": "reality",
+    "sni": "www.example.invalid",
+    "fingerprint": "chrome",
+    "flow": "xtls-rprx-vision",
+    "transport": "tcp",
+    "publicKey": "fixture-public-key",
+    "shortId": "0123456789abcdef",
+    "spiderX": "/"
+  },
+  {
+    "schemaVersion": 1,
+    "protocol": "vmess",
+    "server": "vmess.example.invalid",
+    "port": 443,
+    "uuid": "00000000-0000-0000-0000-000000000002",
+    "alterId": 0,
+    "cipher": "auto",
+    "security": "tls",
+    "sni": "vmess.example.invalid",
+    "transport": "ws",
+    "host": "cdn.example.invalid",
+    "path": "/ws"
+  },
+  {
+    "schemaVersion": 1,
+    "protocol": "trojan",
+    "server": "trojan.example.invalid",
+    "port": 443,
+    "password": "fixture-only-password",
+    "security": "tls",
+    "sni": "trojan.example.invalid",
+    "transport": "grpc",
+    "serviceName": "fixture"
+  },
+  {
+    "schemaVersion": 1,
+    "protocol": "shadowsocks",
+    "server": "ss.example.invalid",
+    "port": 8388,
+    "method": "2022-blake3-aes-128-gcm",
+    "password": "fixture-only-password",
+    "plugin": "v2ray-plugin",
+    "pluginOptions": "mode=websocket;tls=true"
+  },
+  {
+    "schemaVersion": 1,
+    "protocol": "shadowsocksr",
+    "server": "ssr.example.invalid",
+    "port": 8388,
+    "method": "aes-256-cfb",
+    "password": "fixture-only-password",
+    "ssrProtocol": "auth_sha1_v4",
+    "ssrProtocolParam": "fixture",
+    "obfs": "tls1.2_ticket_auth",
+    "obfsParam": "fixture.example.invalid"
+  },
+  {
+    "schemaVersion": 1,
+    "protocol": "hysteria2",
+    "server": "hy2.example.invalid",
+    "port": 443,
+    "auth": "fixture-only-auth",
+    "sni": "hy2.example.invalid",
+    "alpn": ["h3"],
+    "obfs": "salamander",
+    "obfsPassword": "fixture-only-password",
+    "congestion": "bbr",
+    "up": "20 Mbps",
+    "down": "100 Mbps"
+  }
+]

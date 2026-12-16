@@ -11,8 +11,7 @@
     "flow": "xtls-rprx-vision",
     "transport": "tcp",
     "publicKey": "fixture-public-key",
-    "shortId": "0123456789abcdef",
-    "spiderX": "/"
+    "shortId": "0123456789abcdef"
   },
   {
     "schemaVersion": 1,
@@ -68,7 +67,9 @@
     "port": 443,
     "auth": "fixture-only-auth",
     "sni": "hy2.example.invalid",
-    "alpn": ["h3"],
+    "alpn": [
+      "h3"
+    ],
     "obfs": "salamander",
     "obfsPassword": "fixture-only-password",
     "congestion": "bbr",

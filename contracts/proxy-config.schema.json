@@ -5,49 +5,355 @@
   "description": "Core-neutral normalized input. Credentials are secret fields and must never be logged. Platform adapters convert this descriptor to the pinned sing-box configuration.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "protocol", "server", "port"],
+  "required": [
+    "schemaVersion",
+    "protocol",
+    "server",
+    "port"
+  ],
   "properties": {
-    "schemaVersion": { "const": 1 },
-    "protocol": { "enum": ["vless", "vmess", "trojan", "shadowsocks", "shadowsocksr", "hysteria2"] },
-    "server": { "type": "string", "minLength": 1 },
-    "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
-    "uuid": { "type": ["string", "null"] },
-    "password": { "type": ["string", "null"] },
-    "auth": { "type": ["string", "null"] },
-    "method": { "type": ["string", "null"] },
-    "alterId": { "type": ["integer", "null"], "minimum": 0 },
-    "cipher": { "type": ["string", "null"] },
-    "security": { "type": ["string", "null"] },
-    "tls": { "type": ["string", "null"] },
-    "sni": { "type": ["string", "null"] },
-    "fingerprint": { "type": ["string", "null"] },
-    "alpn": { "type": ["array", "null"], "items": { "type": "string" } },
-    "flow": { "type": ["string", "null"] },
-    "transport": { "type": ["string", "null"] },
-    "host": { "type": ["string", "null"] },
-    "path": { "type": ["string", "null"] },
-    "serviceName": { "type": ["string", "null"] },
-    "headerType": { "type": ["string", "null"] },
-    "mode": { "type": ["string", "null"] },
-    "authority": { "type": ["string", "null"] },
-    "publicKey": { "type": ["string", "null"] },
-    "shortId": { "type": ["string", "null"] },
-    "spiderX": { "type": ["string", "null"] },
-    "plugin": { "type": ["string", "null"] },
-    "pluginOptions": { "type": ["string", "null"] },
-    "ssrProtocol": { "type": ["string", "null"] },
-    "ssrProtocolParam": { "type": ["string", "null"] },
-    "obfs": { "type": ["string", "null"] },
-    "obfsParam": { "type": ["string", "null"] },
-    "obfsPassword": { "type": ["string", "null"] },
-    "congestion": { "type": ["string", "null"] },
-    "up": { "type": ["string", "null"] },
-    "down": { "type": ["string", "null"] },
-    "insecure": { "type": ["boolean", "null"] },
-    "pinnedPeerCertificateSha256": { "type": ["string", "null"] },
-    "verifyPeerCertificateByName": { "type": ["string", "null"] },
-    "pinSHA256": { "type": ["string", "null"] },
-    "ech": { "type": ["string", "null"] },
-    "seed": { "type": ["string", "null"] }
-  }
+    "schemaVersion": {
+      "const": 1
+    },
+    "protocol": {
+      "enum": [
+        "vless",
+        "vmess",
+        "trojan",
+        "shadowsocks",
+        "shadowsocksr",
+        "hysteria2"
+      ]
+    },
+    "server": {
+      "type": "string",
+      "minLength": 1
+    },
+    "port": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535
+    },
+    "uuid": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "password": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "auth": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "method": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "alterId": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "cipher": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "security": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tls": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sni": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "fingerprint": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "alpn": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "flow": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "transport": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "host": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "path": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "serviceName": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "headerType": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "mode": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "authority": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "publicKey": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "shortId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "spiderX": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "plugin": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "pluginOptions": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "ssrProtocol": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "ssrProtocolParam": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "obfs": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "obfsParam": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "obfsPassword": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "congestion": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "up": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "down": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "insecure": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "pinnedPeerCertificateSha256": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "verifyPeerCertificateByName": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "pinSHA256": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "ech": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "seed": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "protocol": {
+            "const": "vless"
+          }
+        },
+        "required": [
+          "protocol"
+        ]
+      },
+      "then": {
+        "required": [
+          "uuid"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "protocol": {
+            "const": "vmess"
+          }
+        },
+        "required": [
+          "protocol"
+        ]
+      },
+      "then": {
+        "required": [
+          "uuid"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "protocol": {
+            "const": "trojan"
+          }
+        },
+        "required": [
+          "protocol"
+        ]
+      },
+      "then": {
+        "required": [
+          "password"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "protocol": {
+            "const": "shadowsocks"
+          }
+        },
+        "required": [
+          "protocol"
+        ]
+      },
+      "then": {
+        "required": [
+          "method",
+          "password"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "protocol": {
+            "const": "shadowsocksr"
+          }
+        },
+        "required": [
+          "protocol"
+        ]
+      },
+      "then": {
+        "required": [
+          "method",
+          "password"
+        ]
+      }
+    }
+  ]
 }

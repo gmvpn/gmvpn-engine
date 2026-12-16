@@ -7,6 +7,13 @@ plugins {
 dependencies {
     testImplementation(kotlin("test"))
     testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+    testImplementation("org.json:json:20240303")
+}
+
+sourceSets {
+    test {
+        resources.srcDir("../fixtures")
+    }
 }
 
 tasks.test { useJUnitPlatform() }

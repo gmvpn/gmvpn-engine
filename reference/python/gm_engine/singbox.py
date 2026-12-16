@@ -40,7 +40,10 @@ def _reject(d: dict[str, Any], keys: tuple[str, ...]) -> None:
 
 def _tls(d: dict[str, Any], *, reality_allowed: bool = True) -> dict[str, Any] | None:
     security = (d.get("security") or "").lower()
-    enabled = security in {"tls", "reality"} or d.get("tls") is True
+    tls_value = d.get("tls")
+    if tls_value not in (None, "", True, False):
+        raise ConversionError("UNSUPPORTED_FEATURE", "tls")
+    enabled = security in {"tls", "reality"} or tls_value is True
     if not enabled:
         if security not in {"", "none", "auto"}:
             raise ConversionError("UNSUPPORTED_FEATURE", "security")
@@ -119,6 +122,24 @@ def render_outbound(descriptor: dict[str, Any]) -> dict[str, Any]:
     if protocol not in SUPPORTED_PROTOCOLS:
         raise ConversionError("UNSUPPORTED_PROTOCOL", "protocol")
 
+    allowed = {
+        "vless": {"uuid", "flow"},
+        "vmess": {"uuid", "cipher", "alterId"},
+        "trojan": {"password"},
+        "shadowsocks": {"method", "password", "plugin", "pluginOptions"},
+        "hysteria2": {"auth", "obfs", "obfsPassword", "up", "down"},
+    }[protocol]
+    shared = {
+        "schemaVersion", "protocol", "server", "port", "security", "tls",
+        "sni", "fingerprint", "alpn", "insecure", "transport", "host", "path",
+        "serviceName", "headerType", "authority", "mode", "publicKey", "shortId",
+        "spiderX", "pinnedPeerCertificateSha256", "verifyPeerCertificateByName",
+        "pinSHA256", "ech", "seed", "congestion",
+    }
+    for key, value in d.items():
+        if value is not None and value != "" and key not in shared and key not in allowed:
+            raise ConversionError("UNSUPPORTED_FEATURE", key)
+
     server = _required(d, "server")
     port = _required(d, "port")
     if not isinstance(port, int) or isinstance(port, bool) or not 1 <= port <= 65535:
@@ -195,7 +216,9 @@ def render_outbound(descriptor: dict[str, Any]) -> dict[str, Any]:
         "method", "alterId", "cipher", "security", "tls", "sni", "fingerprint",
         "alpn", "flow", "transport", "host", "path", "serviceName", "publicKey",
         "shortId", "spiderX", "plugin", "pluginOptions", "obfs", "obfsPassword",
-        "up", "down", "insecure",
+        "up", "down", "insecure", "headerType", "authority", "mode",
+        "pinnedPeerCertificateSha256", "verifyPeerCertificateByName", "pinSHA256",
+        "ech", "seed", "congestion",
     }
     for key, value in d.items():
         if key not in consumed and value is not None:

@@ -29,12 +29,16 @@ Completed:
 - Added canonical proxy descriptor and structured test-result JSON Schemas.
 - Added synthetic descriptors for the six protocols recognized by the legacy Backend parser.
 - Added contract validation tests and a GitHub Actions workflow; the contract validation run passed.
-- Added a pinned-artifact workflow; the first corrected run successfully verified the server release version/revision, both artifact digests, and the AAR archive/native ABI contents.
+- Added a pinned-artifact workflow; the corrected run successfully verified the server release version/revision, both artifact digests, and the AAR archive/native ABI contents.
+- Added a strict Python reference adapter for Backend parser identity -> canonical descriptor -> sing-box 1.14.9 outbound.
+- Added sanitized parser identity and sing-box outbound golden fixtures for the six legacy parser protocols; SSR is explicitly rejected by the renderer while the other five have outbound vectors.
+- Added tests for alias normalization, ALPN ordering, invalid ports, unsupported features, and no-silent-drop behavior.
+- Added exact-version sing-box config checks for each supported protocol in CI; final pass is pending after fixture corrections.
 
 Still required:
 1. Verify the libbox API surface, ABI, Android/Gradle toolchain, license and dependency implications.
 2. Implement and compile the actual Backend and Android adapters.
-3. Add complete parser-to-descriptor and descriptor-to-native-config golden vectors.
+3. Port the Python reference normalization and rendering contracts to Backend production code and the shared Kotlin implementation; then add the remaining parser-to-descriptor variants and descriptor-to-native-config vectors.
 4. Build server and Android smoke tests that start/stop the engine and exercise proxy traffic.
 5. Resolve the licensing review gate before distributing any integrated libbox APK.
 

@@ -24,6 +24,63 @@ class SingBoxGoldenTests(unittest.TestCase):
             with self.subTest(protocol=identity["protocol"]):
                 self.assertEqual(normalize_legacy_identity(identity), expected)
 
+    def test_vmess_string_zero_alter_id_is_normalized_to_integer(self):
+        identity = {
+            "protocol": "vmess", "server": "vmess.example.invalid", "port": 443,
+            "uuid": "00000000-0000-0000-0000-000000000002", "aid": "0",
+            "cipher": "auto", "network": "tcp", "tls": "none",
+            "sni": "ignored.example.invalid", "fp": "", "alpn": [],
+            "host": "", "path": "", "headerType": "", "serviceName": "",
+            "seed": "", "mode": "", "authority": "",
+        }
+        descriptor = normalize_legacy_identity(identity)
+        self.assertEqual(descriptor["alterId"], 0)
+        self.assertEqual(descriptor["security"], "none")
+        self.assertNotIn("sni", descriptor)
+
+    def test_vmess_invalid_alter_id_is_invalid_config(self):
+        identity = {
+            "protocol": "vmess", "server": "vmess.example.invalid", "port": 443,
+            "uuid": "00000000-0000-0000-0000-000000000002", "aid": "not-a-number",
+        }
+        with self.assertRaises(ConversionError) as raised:
+            normalize_legacy_identity(identity)
+        self.assertEqual(raised.exception.code, "INVALID_CONFIG")
+        self.assertEqual(raised.exception.field, "alterId")
+
+    def test_vless_raw_transport_is_normalized_to_tcp(self):
+        identity = {
+            "protocol": "vless", "uuid": "00000000-0000-0000-0000-000000000001",
+            "server": "vless.example.invalid", "port": 443, "security": "none",
+            "type": "raw", "host": "stale.example.invalid", "path": "/unused",
+        }
+        descriptor = normalize_legacy_identity(identity)
+        self.assertEqual(descriptor["transport"], "tcp")
+        outbound = render_outbound(descriptor)
+        self.assertNotIn("transport", outbound)
+
+    def test_reality_without_fingerprint_uses_xray_compatible_chrome_utls(self):
+        vless = next(d for d in self.descriptors if d["protocol"] == "vless")
+        vless.pop("fingerprint", None)
+        tls = render_outbound(vless)["tls"]
+        self.assertEqual(tls["utls"], {"enabled": True, "fingerprint": "chrome"})
+
+    def test_unsafe_fingerprint_is_explicitly_unsupported(self):
+        vless = next(d for d in self.descriptors if d["protocol"] == "vless")
+        vless["fingerprint"] = "unsafe"
+        with self.assertRaises(ConversionError) as raised:
+            render_outbound(vless)
+        self.assertEqual(raised.exception.code, "UNSUPPORTED_FEATURE")
+        self.assertEqual(raised.exception.field, "fingerprint_unsafe")
+
+    def test_xhttp_transport_is_explicitly_unsupported(self):
+        vless = next(d for d in self.descriptors if d["protocol"] == "vless")
+        vless["transport"] = "xhttp"
+        with self.assertRaises(ConversionError) as raised:
+            render_outbound(vless)
+        self.assertEqual(raised.exception.code, "UNSUPPORTED_FEATURE")
+        self.assertEqual(raised.exception.field, "transport")
+
     def test_unknown_legacy_parser_field_is_not_dropped(self):
         identity = json.loads((ROOT / "fixtures/legacy-parser-identities.json").read_text())[0]
         identity["future_option_from_parser"] = "value"

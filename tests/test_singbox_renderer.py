@@ -12,8 +12,10 @@ from gm_engine.singbox import ConversionError, render_config, render_outbound
 class SingBoxGoldenTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.descriptors = json.loads((ROOT / "fixtures/proxy-descriptors.json").read_text())
         cls.expected = json.loads((ROOT / "fixtures/singbox-outbounds-1.14.9.json").read_text())
+
+    def setUp(self):
+        self.descriptors = json.loads((ROOT / "fixtures/proxy-descriptors.json").read_text())
 
     def test_supported_protocols_match_golden_outbounds(self):
         supported = [d for d in self.descriptors if d["protocol"] != "shadowsocksr"]

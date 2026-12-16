@@ -50,3 +50,13 @@ jobs:
           echo "$LIBBOX_AAR_SHA256  libbox.aar" | sha256sum --check
           unzip -t libbox.aar
           unzip -l libbox.aar | grep -E 'classes.jar|jni/arm64-v8a/.*\.so'
+      - name: Inspect exact pinned libbox public API
+        run: |
+          unzip -p libbox.aar classes.jar > libbox-classes.jar
+          echo "=== libbox public class inventory ==="
+          jar tf libbox-classes.jar | grep '^io/nekohasekai/libbox/.*\.class$' | sort | head -n 160
+          echo "=== core lifecycle and platform interfaces ==="
+          for cls in CommandServer CommandServerHandler PlatformInterface TunOptions Libbox; do
+            echo "--- $cls ---"
+            javap -classpath libbox-classes.jar -public "io.nekohasekai.libbox.$cls" || true
+          done

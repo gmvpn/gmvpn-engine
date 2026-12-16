@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "reference" / "python"))
 
-from gm_engine.singbox import ConversionError, render_config, render_outbound
+from gm_engine.singbox import ConversionError, normalize_legacy_identity, render_config, render_outbound
 
 
 class SingBoxGoldenTests(unittest.TestCase):
@@ -16,6 +16,20 @@ class SingBoxGoldenTests(unittest.TestCase):
 
     def setUp(self):
         self.descriptors = json.loads((ROOT / "fixtures/proxy-descriptors.json").read_text())
+
+    def test_backend_parser_identities_normalize_to_canonical_descriptors(self):
+        identities = json.loads((ROOT / "fixtures/legacy-parser-identities.json").read_text())
+        self.assertEqual(len(identities), len(self.descriptors))
+        for identity, expected in zip(identities, self.descriptors):
+            with self.subTest(protocol=identity["protocol"]):
+                self.assertEqual(normalize_legacy_identity(identity), expected)
+
+    def test_unknown_legacy_parser_field_is_not_dropped(self):
+        identity = json.loads((ROOT / "fixtures/legacy-parser-identities.json").read_text())[0]
+        identity["future_option_from_parser"] = "value"
+        with self.assertRaises(ConversionError) as raised:
+            normalize_legacy_identity(identity)
+        self.assertEqual(raised.exception.code, "UNSUPPORTED_FEATURE")
 
     def test_supported_protocols_match_golden_outbounds(self):
         supported = [d for d in self.descriptors if d["protocol"] != "shadowsocksr"]

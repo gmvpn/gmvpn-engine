@@ -81,6 +81,35 @@ class SingBoxGoldenTests(unittest.TestCase):
         self.assertEqual(raised.exception.code, "UNSUPPORTED_FEATURE")
         self.assertEqual(raised.exception.field, "transport")
 
+    def test_unauthenticated_hysteria2_is_rendered_without_password(self):
+        descriptor = {
+            "schemaVersion": 1,
+            "protocol": "hysteria2",
+            "server": "hy2.example.invalid",
+            "port": 443,
+            "security": "tls",
+        }
+        outbound = render_outbound(descriptor)
+        self.assertEqual(outbound["type"], "hysteria2")
+        self.assertNotIn("password", outbound)
+        self.assertTrue(outbound["tls"]["enabled"])
+
+    def test_tcp_transport_ignores_stale_host_and_path_fields(self):
+        descriptor = {
+            "schemaVersion": 1,
+            "protocol": "vless",
+            "server": "vless.example.invalid",
+            "port": 443,
+            "uuid": "00000000-0000-0000-0000-000000000001",
+            "security": "none",
+            "transport": "tcp",
+            "host": "stale.example.invalid",
+            "path": "/unused",
+            "headerType": "none",
+        }
+        outbound = render_outbound(descriptor)
+        self.assertNotIn("transport", outbound)
+
     def test_unknown_legacy_parser_field_is_not_dropped(self):
         identity = json.loads((ROOT / "fixtures/legacy-parser-identities.json").read_text())[0]
         identity["future_option_from_parser"] = "value"

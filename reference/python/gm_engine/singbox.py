@@ -47,9 +47,9 @@ def _tls(d: dict[str, Any], *, reality_allowed: bool = True) -> dict[str, Any] |
     if not enabled:
         if security not in {"", "none", "auto"}:
             raise ConversionError("UNSUPPORTED_FEATURE", "security")
-        _reject(d, ("sni", "fingerprint", "alpn", "publicKey", "shortId", "spiderX",
+        _reject(d, ("sni", "fingerprint", "alpn", "publicKey", "shortId",
                     "insecure", "pinnedPeerCertificateSha256", "verifyPeerCertificateByName",
-                    "pinSHA256", "ech"))
+                    "pinSHA256", "ech", "seed", "spiderX"))
         return None
 
     result: dict[str, Any] = {"enabled": True}
@@ -73,7 +73,7 @@ def _tls(d: dict[str, Any], *, reality_allowed: bool = True) -> dict[str, Any] |
     elif _present(d, "publicKey") or _present(d, "shortId") or _present(d, "spiderX"):
         raise ConversionError("UNSUPPORTED_FEATURE", "reality_fields_without_reality")
     _reject(d, ("pinnedPeerCertificateSha256", "verifyPeerCertificateByName",
-                "pinSHA256", "ech"))
+                "pinSHA256", "ech", "seed", "spiderX"))
     return result
 
 
@@ -134,7 +134,7 @@ def render_outbound(descriptor: dict[str, Any]) -> dict[str, Any]:
         "sni", "fingerprint", "alpn", "insecure", "transport", "host", "path",
         "serviceName", "headerType", "authority", "mode", "publicKey", "shortId",
         "pinnedPeerCertificateSha256", "verifyPeerCertificateByName",
-        "pinSHA256", "ech", "seed", "congestion",
+        "pinSHA256", "ech",
     }
     for key, value in d.items():
         if value is not None and value != "" and key not in shared and key not in allowed:
@@ -158,7 +158,6 @@ def render_outbound(descriptor: dict[str, Any]) -> dict[str, Any]:
             if d["flow"] != "xtls-rprx-vision":
                 raise ConversionError("UNSUPPORTED_FEATURE", "flow")
             out["flow"] = d["flow"]
-        _reject(d, ("uuid", "flow")) if False else None
     elif protocol == "vmess":
         out["uuid"] = _required(d, "uuid")
         out["security"] = d.get("cipher") or "auto"
@@ -215,10 +214,10 @@ def render_outbound(descriptor: dict[str, Any]) -> dict[str, Any]:
         "schemaVersion", "protocol", "server", "port", "uuid", "password", "auth",
         "method", "alterId", "cipher", "security", "tls", "sni", "fingerprint",
         "alpn", "flow", "transport", "host", "path", "serviceName", "publicKey",
-        "shortId", "spiderX", "plugin", "pluginOptions", "obfs", "obfsPassword",
+        "shortId", "plugin", "pluginOptions", "obfs", "obfsPassword",
         "up", "down", "insecure", "headerType", "authority", "mode",
         "pinnedPeerCertificateSha256", "verifyPeerCertificateByName", "pinSHA256",
-        "ech", "seed",
+        "ech",
     }
     for key, value in d.items():
         if key not in consumed and value is not None:

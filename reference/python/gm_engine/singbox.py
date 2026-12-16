@@ -220,11 +220,12 @@ def normalize_legacy_identity(identity: dict[str, Any]) -> dict[str, Any]:
     # state Xray ignores SNI/ALPN/fingerprint; retaining them would make the
     # strict sing-box renderer reject otherwise equivalent non-TLS links.
     security = str(result.get("security") or "").strip().lower()
-    if security in {"", "none", "auto"}:
+    if not security:
+        security = "tls" if protocol in {"trojan", "hysteria2"} else "none"
+        result["security"] = security
+    if security in {"none", "auto"}:
         for key in ("sni", "fingerprint", "alpn"):
             result.pop(key, None)
-        if security == "":
-            result["security"] = "none"
 
     return result
 

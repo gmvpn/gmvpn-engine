@@ -123,12 +123,12 @@ jobs:
               if descriptor["protocol"] == "shadowsocksr":
                   continue
               path = Path("rendered-configs") / f'{descriptor["protocol"]}.json'
-              path.write_text(json.dumps(render_config(descriptor), indent=2) + "\\n")
+              path.write_text(json.dumps(render_config(descriptor), indent=2) + "\n")
               print(f"Rendered {descriptor['protocol']}")
           PY
           while IFS= read -r config; do
             echo "Checking $config"
-            "$BIN" check -c "$config"
+            "$BIN" check -c "$config" || { echo "Invalid generated config: $config"; cat "$config"; exit 1; }
           done < <(find rendered-configs -type f -name '*.json' | sort)
       - name: Upload pinned sing-box configuration schema
         uses: actions/upload-artifact@v4

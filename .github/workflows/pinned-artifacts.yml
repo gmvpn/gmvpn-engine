@@ -33,8 +33,9 @@ jobs:
             echo "LIBBOX_AAR_URL=$LIBBOX_AAR_URL"
             echo "LIBBOX_AAR_SHA256=$LIBBOX_AAR_SHA256"
           } >> "$GITHUB_ENV"
-      - name: Download pinned sing-box server release
+      - name: Download, verify and smoke-test pinned sing-box server
         run: |
+          set -euo pipefail
           curl --fail --location --retry 3 "$SING_BOX_LINUX_AMD64_URL" --output sing-box.tar.gz
           echo "$SING_BOX_LINUX_AMD64_SHA256  sing-box.tar.gz" | sha256sum --check
           mkdir server-core
@@ -44,19 +45,82 @@ jobs:
           "$BIN" version
           "$BIN" version | grep -F "${SING_BOX_TAG#v}"
           "$BIN" version | grep -F "$SING_BOX_COMMIT"
+          cat > smoke-config.json <<'JSON'
+          {
+            "log": { "level": "error" },
+            "inbounds": [
+              {
+                "type": "socks",
+                "tag": "smoke-in",
+                "listen": "127.0.0.1",
+                "listen_port": 2080
+              }
+            ],
+            "outbounds": [
+              { "type": "direct", "tag": "direct" }
+            ],
+            "route": { "final": "direct" }
+          }
+          JSON
+          "$BIN" check -c smoke-config.json
+          python - "$BIN" <<'PY'
+          import socket
+          import subprocess
+          import sys
+          import time
+
+          binary = sys.argv[1]
+          process = subprocess.Popen(
+              [binary, "run", "-c", "smoke-config.json"],
+              stdout=subprocess.DEVNULL,
+              stderr=subprocess.STDOUT,
+          )
+          try:
+              deadline = time.monotonic() + 10
+              connected = False
+              while time.monotonic() < deadline and process.poll() is None:
+                  try:
+                      with socket.create_connection(("127.0.0.1", 2080), timeout=0.25) as sock:
+                          sock.settimeout(1)
+                          sock.sendall(b"\\x05\\x01\\x00")
+                          if sock.recv(2) != b"\\x05\\x00":
+                              raise RuntimeError("Unexpected SOCKS5 greeting")
+                          connected = True
+                          break
+                  except OSError:
+                      time.sleep(0.1)
+              if not connected:
+                  raise RuntimeError("sing-box did not open a working local SOCKS5 listener")
+              print("sing-box local SOCKS5 smoke test passed")
+          finally:
+              if process.poll() is None:
+                  process.terminate()
+                  try:
+                      process.wait(timeout=3)
+                  except subprocess.TimeoutExpired:
+                      process.kill()
+                      process.wait()
+          PY
       - name: Download and verify Android libbox AAR
         run: |
+          set -euo pipefail
           curl --fail --location --retry 3 "$LIBBOX_AAR_URL" --output libbox.aar
           echo "$LIBBOX_AAR_SHA256  libbox.aar" | sha256sum --check
           unzip -t libbox.aar
           unzip -l libbox.aar | grep -E 'classes.jar|jni/arm64-v8a/.*\.so'
       - name: Inspect exact pinned libbox public API
         run: |
+          set -euo pipefail
           unzip -p libbox.aar classes.jar > libbox-classes.jar
-          echo "=== libbox public class inventory ==="
-          jar tf libbox-classes.jar | grep '^io/nekohasekai/libbox/.*\.class$' | sort | head -n 160
-          echo "=== core lifecycle and platform interfaces ==="
-          for cls in CommandServer CommandServerHandler PlatformInterface TunOptions Libbox; do
-            echo "--- $cls ---"
-            javap -classpath libbox-classes.jar -public "io.nekohasekai.libbox.$cls" || true
-          done
+          javap -classpath libbox-classes.jar -public io.nekohasekai.libbox.CommandServer | tee command-server-api.txt
+          javap -classpath libbox-classes.jar -public io.nekohasekai.libbox.CommandServerHandler | tee command-handler-api.txt
+          javap -classpath libbox-classes.jar -public io.nekohasekai.libbox.PlatformInterface | tee platform-api.txt
+          javap -classpath libbox-classes.jar -public io.nekohasekai.libbox.SetupOptions | tee setup-options-api.txt
+          javap -classpath libbox-classes.jar -public io.nekohasekai.libbox.Libbox | tee libbox-api.txt
+          grep -F "startOrReloadService" command-server-api.txt
+          grep -F "closeService" command-server-api.txt
+          grep -F "openTun" platform-api.txt
+          grep -F "autoDetectInterfaceControl" platform-api.txt
+          grep -F "newCommandServer" libbox-api.txt
+          grep -F "setup(" libbox-api.txt
+          grep -F "version()" libbox-api.txt

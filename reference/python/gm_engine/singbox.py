@@ -299,7 +299,10 @@ def render_outbound(descriptor: dict[str, Any]) -> dict[str, Any]:
             out["plugin"] = d["plugin"]
             out["plugin_opts"] = d.get("pluginOptions") or ""
     elif protocol == "hysteria2":
-        out["password"] = _required(d, "auth")
+        # Hysteria2 authentication is optional; omit password when the link
+        # intentionally uses an unauthenticated server.
+        if _present(d, "auth"):
+            out["password"] = d["auth"]
         if _present(d, "obfs"):
             if d["obfs"] != "salamander":
                 raise ConversionError("UNSUPPORTED_FEATURE", "obfs")

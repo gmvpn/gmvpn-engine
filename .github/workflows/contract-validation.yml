@@ -7,6 +7,7 @@ on:
       - "contracts/**"
       - "fixtures/**"
       - "tests/**"
+      - "reference/python/**"
       - "requirements-dev.txt"
       - ".github/workflows/contract-validation.yml"
   pull_request:
@@ -32,3 +33,5 @@ jobs:
         run: python -m pip install --disable-pip-version-check -r requirements-dev.txt
       - name: Validate schemas and sanitized fixtures
         run: python -m unittest discover -s tests -v
+      - name: Validate sing-box 1.14.9 golden conversion vectors
+        run: python -m unittest tests.test_singbox_renderer -v

@@ -27,6 +27,7 @@ jobs:
           set +a
           {
             echo "SING_BOX_TAG=$SING_BOX_TAG"
+            echo "SING_BOX_COMMIT=$SING_BOX_COMMIT"
             echo "SING_BOX_LINUX_AMD64_URL=$SING_BOX_LINUX_AMD64_URL"
             echo "SING_BOX_LINUX_AMD64_SHA256=$SING_BOX_LINUX_AMD64_SHA256"
             echo "LIBBOX_AAR_URL=$LIBBOX_AAR_URL"
@@ -42,6 +43,7 @@ jobs:
           test -n "$BIN"
           "$BIN" version
           "$BIN" version | grep -F "${SING_BOX_TAG#v}"
+          "$BIN" version | grep -F "$SING_BOX_COMMIT"
       - name: Download and verify Android libbox AAR
         run: |
           curl --fail --location --retry 3 "$LIBBOX_AAR_URL" --output libbox.aar

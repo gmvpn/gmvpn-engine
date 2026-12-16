@@ -110,6 +110,89 @@ def _transport(d: dict[str, Any]) -> dict[str, Any] | None:
     return result
 
 
+
+LEGACY_FIELD_MAP = {
+    "vless": {
+        "uuid": "uuid", "security": "security", "pbk": "publicKey",
+        "sid": "shortId", "spx": "spiderX", "sni": "sni", "flow": "flow",
+        "type": "transport", "host": "host", "path": "path",
+        "serviceName": "serviceName", "alpn": "alpn", "fp": "fingerprint",
+    },
+    "vmess": {
+        "uuid": "uuid", "aid": "alterId", "cipher": "cipher",
+        "network": "transport", "tls": "security", "sni": "sni",
+        "fp": "fingerprint", "alpn": "alpn", "host": "host",
+        "path": "path", "headerType": "headerType",
+        "serviceName": "serviceName", "seed": "seed",
+        "mode": "mode", "authority": "authority",
+    },
+    "trojan": {
+        "password": "password", "security": "security", "sni": "sni",
+        "fp": "fingerprint", "alpn": "alpn", "type": "transport",
+        "host": "host", "path": "path", "serviceName": "serviceName",
+        "mode": "mode", "authority": "authority", "flow": "flow",
+    },
+    "ss": {
+        "method": "method", "password": "password", "plugin": "plugin",
+        "plugin_opts": "pluginOptions",
+    },
+    "ssr": {
+        "method": "method", "password": "password",
+        "protocol_param_type": "ssrProtocol",
+        "protocol_param": "ssrProtocolParam",
+        "obfs": "obfs", "obfs_param": "obfsParam",
+    },
+    "hysteria2": {
+        "auth": "auth", "sni": "sni", "alpn": "alpn",
+        "fp": "fingerprint", "pcs": "pinnedPeerCertificateSha256",
+        "vcn": "verifyPeerCertificateByName", "insecure": "insecure",
+        "pinSHA256": "pinSHA256", "ech": "ech", "obfs": "obfs",
+        "obfs-password": "obfsPassword", "congestion": "congestion",
+        "up": "up", "down": "down",
+    },
+}
+
+
+def normalize_legacy_identity(identity: dict[str, Any]) -> dict[str, Any]:
+    """Normalize one GM Backend config_parser identity without dropping fields.
+
+    Parser aliases are explicit and versioned. Unknown non-empty keys fail
+    closed so a parser upgrade cannot silently lose a newly added option.
+    """
+    if not isinstance(identity, dict):
+        raise ConversionError("INVALID_CONFIG", "identity")
+    source_protocol = identity.get("protocol")
+    protocol = {"hy2": "hysteria2"}.get(source_protocol, source_protocol)
+    if protocol not in LEGACY_FIELD_MAP:
+        raise ConversionError("UNSUPPORTED_PROTOCOL", "protocol")
+
+    result: dict[str, Any] = {
+        "schemaVersion": 1,
+        "protocol": {"ss": "shadowsocks", "ssr": "shadowsocksr"}.get(protocol, protocol),
+    }
+    for key in ("server", "port"):
+        value = identity.get(key)
+        if value is not None and value != "":
+            result[key] = value
+
+    field_map = LEGACY_FIELD_MAP[protocol]
+    allowed_source = {"protocol", "server", "port", *field_map.keys()}
+    for key, value in identity.items():
+        if key not in allowed_source and value not in (None, ""):
+            raise ConversionError("UNSUPPORTED_FEATURE", key)
+        if key not in field_map or value is None or value == "":
+            continue
+        if key == "insecure" and value is False:
+            continue
+        result[field_map[key]] = value
+
+    # Backend parser emits tls=none for VMess links without TLS.
+    if protocol == "vmess" and identity.get("tls") == "none":
+        result["security"] = "none"
+
+    return result
+
+
 def render_outbound(descriptor: dict[str, Any]) -> dict[str, Any]:
     """Render one canonical descriptor to a sing-box 1.14.9 outbound.
 

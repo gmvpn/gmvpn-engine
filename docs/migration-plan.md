@@ -36,6 +36,7 @@ Still required:
 2. Implement and compile the actual Backend and Android adapters.
 3. Add complete parser-to-descriptor and descriptor-to-native-config golden vectors.
 4. Build server and Android smoke tests that start/stop the engine and exercise proxy traffic.
+5. Resolve the licensing review gate before distributing any integrated libbox APK.
 
 **Exit gate:** server and Android artifacts are version-matched, provenance-verified, integrated in isolated adapters, and pass config validation and smoke tests.
 

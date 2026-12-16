@@ -176,6 +176,8 @@ def render_outbound(descriptor: dict[str, Any]) -> dict[str, Any]:
                     raise ConversionError("UNSUPPORTED_FEATURE", source)
                 out[target] = int(numeric)
 
+    if protocol == "hysteria2" and not _present(d, "security"):
+        d["security"] = "tls"  # Hysteria2 requires TLS by protocol definition.
     tls = _tls(d, reality_allowed=(protocol == "vless"))
     if protocol == "hysteria2" and tls is None:
         raise ConversionError("INVALID_CONFIG", "tls")

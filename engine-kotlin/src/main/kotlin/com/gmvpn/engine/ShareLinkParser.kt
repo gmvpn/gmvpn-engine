@@ -151,7 +151,7 @@ object ShareLinkParser {
         val raw = (q["type"] ?: q["network"] ?: "tcp").lowercase()
         val transport = when (raw) {
             "", "tcp", "raw", "none" -> "tcp"
-            "ws", "grpc", "http", "httpupgrade" -> raw
+            "ws", "grpc", "http", "httpupgrade", "xhttp" -> raw
             else -> throw ConversionException("UNSUPPORTED_FEATURE", "transport")
         }
         d["transport"] = transport
@@ -168,12 +168,16 @@ object ShareLinkParser {
                 q["path"]?.takeIf { it.isNotBlank() }?.let { d["path"] = it }
                 q["host"]?.takeIf { it.isNotBlank() }?.let { d["host"] = it }
             }
+            "xhttp" -> {
+                q["path"]?.takeIf { it.isNotBlank() }?.let { d["path"] = it }
+                q["host"]?.takeIf { it.isNotBlank() }?.let { d["host"] = it }
+                q["mode"]?.takeIf { it.isNotBlank() }?.let { d["mode"] = it }
+            }
             "grpc" -> {
                 (q["serviceName"] ?: q["service_name"])?.takeIf { it.isNotBlank() }
                     ?.let { d["serviceName"] = it }
-                if (!q["authority"].isNullOrBlank()) {
-                    throw ConversionException("UNSUPPORTED_FEATURE", "authority")
-                }
+                q["authority"]?.takeIf { it.isNotBlank() }?.let { d["authority"] = it }
+                q["mode"]?.takeIf { it.isNotBlank() }?.let { d["mode"] = it }
             }
             "tcp" -> {
                 if (!q["headerType"].isNullOrBlank() && q["headerType"] != "none") {

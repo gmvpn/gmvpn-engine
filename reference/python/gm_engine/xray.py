@@ -62,10 +62,6 @@ def _stream_settings(d: dict[str, Any], protocol: str) -> dict[str, Any]:
         if _present(d, "host"):
             settings["headers"] = {"Host": d["host"]}
         stream["wsSettings"] = settings
-        _reject_unknown(d, {"schemaVersion", "protocol", "server", "port", "uuid",
-                            "password", "method", "flow", "security", "sni",
-                            "fingerprint", "alpn", "insecure", "transport",
-                            "host", "path", "publicKey", "shortId"})
     elif transport == "grpc":
         settings = {}
         if _present(d, "serviceName"):

@@ -45,7 +45,7 @@ def _stream_settings(d: dict[str, Any], protocol: str) -> dict[str, Any]:
     transport_fields = {
         "tcp": set(),
         "ws": {"host", "path"},
-        "grpc": {"serviceName"},
+        "grpc": {"serviceName", "authority", "mode"},
         "httpupgrade": {"host", "path"},
         "xhttp": {"host", "path", "mode"},
     }[transport]
@@ -68,6 +68,10 @@ def _stream_settings(d: dict[str, Any], protocol: str) -> dict[str, Any]:
             settings["serviceName"] = d["serviceName"]
         else:
             raise XrayConversionError("INVALID_CONFIG", "serviceName")
+        if _present(d, "authority"):
+            settings["authority"] = d["authority"]
+        if _present(d, "mode"):
+            settings["multiMode"] = str(d["mode"]).lower() == "multi"
         stream["grpcSettings"] = settings
     elif transport == "httpupgrade":
         settings = {"path": d.get("path") or "/"}
@@ -127,7 +131,7 @@ def render_outbound(descriptor: dict[str, Any]) -> dict[str, Any]:
 
     shared = {"schemaVersion", "protocol", "server", "port", "security",
               "sni", "fingerprint", "alpn", "insecure", "transport",
-              "host", "path", "serviceName", "mode", "publicKey", "shortId"}
+              "host", "path", "serviceName", "authority", "mode", "publicKey", "shortId"}
     protocol_fields = {
         "vless": {"uuid", "flow"},
         "vmess": {"uuid", "alterId", "cipher"},

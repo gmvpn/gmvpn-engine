@@ -26,7 +26,7 @@ object XrayRenderer {
         if (protocol !in protocols) throw ConversionException("UNSUPPORTED_PROTOCOL", "protocol")
         val shared = setOf("schemaVersion", "protocol", "server", "port", "security",
             "sni", "fingerprint", "alpn", "insecure", "transport", "host", "path",
-            "serviceName", "mode", "publicKey", "shortId")
+            "serviceName", "authority", "mode", "publicKey", "shortId")
         val protocolFields = when (protocol) {
             "vless" -> setOf("uuid", "flow")
             "vmess" -> setOf("uuid", "alterId", "cipher")
@@ -81,7 +81,7 @@ object XrayRenderer {
         if (transport !in transports) throw ConversionException("UNSUPPORTED_FEATURE", "transport")
         val allowedTransportFields = when (transport) {
             "ws", "httpupgrade" -> setOf("host", "path")
-            "grpc" -> setOf("serviceName", "mode")
+            "grpc" -> setOf("serviceName", "authority", "mode")
             "xhttp" -> setOf("host", "path", "mode")
             else -> emptySet()
         }
@@ -105,6 +105,7 @@ object XrayRenderer {
                     ?: throw ConversionException("INVALID_CONFIG", "serviceName")
                 stream["grpcSettings"] = buildMap {
                     put("serviceName", service)
+                    if (present(d, "authority")) put("authority", d["authority"])
                     if (present(d, "mode")) put("multiMode", d["mode"].toString().equals("multi", true))
                 }
             }

@@ -176,8 +176,8 @@ jobs:
                   try:
                       with socket.create_connection(("127.0.0.1", 2180), timeout=.25) as sock:
                           sock.settimeout(1)
-                          sock.sendall(b"\x05\x01\x00)
-                          if sock.recv(2) != b"\x05\x00:
+                          sock.sendall(bytes([5, 1, 0]))
+                          if sock.recv(2) != bytes([5, 0]):
                               raise RuntimeError("Unexpected Xray SOCKS5 greeting")
                           print("Xray local SOCKS5 smoke test passed")
                           break

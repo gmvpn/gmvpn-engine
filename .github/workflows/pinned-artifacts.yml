@@ -36,6 +36,10 @@ jobs:
             echo "SING_BOX_LINUX_AMD64_SHA256=$SING_BOX_LINUX_AMD64_SHA256"
             echo "LIBBOX_AAR_URL=$LIBBOX_AAR_URL"
             echo "LIBBOX_AAR_SHA256=$LIBBOX_AAR_SHA256"
+            echo "XRAY_TAG=$XRAY_TAG"
+            echo "XRAY_COMMIT=$XRAY_COMMIT"
+            echo "XRAY_LINUX_AMD64_URL=$XRAY_LINUX_AMD64_URL"
+            echo "XRAY_LINUX_AMD64_SHA256=$XRAY_LINUX_AMD64_SHA256"
           } >> "$GITHUB_ENV"
       - name: Download, verify and smoke-test pinned sing-box server
         run: |
@@ -106,6 +110,87 @@ jobs:
                   except subprocess.TimeoutExpired:
                       process.kill()
                       process.wait()
+          PY
+      - name: Download and verify pinned Xray fallback core
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 "$XRAY_LINUX_AMD64_URL" --output xray.zip
+          echo "$XRAY_LINUX_AMD64_SHA256  xray.zip" | sha256sum --check
+          mkdir xray-core
+          unzip -q xray.zip -d xray-core
+          XRAY_BIN="$(find xray-core -type f -name xray -perm -u+x | head -n 1)"
+          test -n "$XRAY_BIN"
+          "$XRAY_BIN" version | tee xray-version.txt
+          grep -F "${XRAY_TAG#v}" xray-version.txt
+          grep -F "${XRAY_COMMIT:0:7}" xray-version.txt
+          echo "XRAY_BIN=$XRAY_BIN" >> "$GITHUB_ENV"
+      - name: Validate Xray renderer fixtures with pinned Xray
+        env:
+          PYTHONPATH: reference/python
+        run: |
+          set -euo pipefail
+          mkdir xray-rendered
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from gm_engine.xray import render_config
+
+          descriptors = json.loads(Path("fixtures/proxy-descriptors.json").read_text())
+          checked = 0
+          for index, descriptor in enumerate(descriptors):
+              if descriptor["protocol"] not in {"vless", "vmess", "trojan", "shadowsocks"}:
+                  continue
+              if descriptor.get("plugin") or descriptor.get("pluginOptions"):
+                  continue
+              path = Path("xray-rendered") / f'{index}-{descriptor["protocol"]}.json'
+              path.write_text(json.dumps(render_config(descriptor, 2180 + index)))
+              checked += 1
+          if checked < 3:
+              raise SystemExit(f"Expected >=3 Xray fixtures, got {checked}")
+          print(f"Rendered {checked} Xray configs")
+          PY
+          while IFS= read -r config; do
+            "$XRAY_BIN" run -test -config "$config"
+          done < <(find xray-rendered -type f -name '*.json' | sort)
+      - name: Xray local SOCKS5 runtime smoke test
+        run: |
+          set -euo pipefail
+          cat > xray-smoke.json <<'JSON'
+          {
+            "log": {"loglevel": "error"},
+            "inbounds": [{"listen": "127.0.0.1", "port": 2180, "protocol": "socks", "settings": {"auth": "noauth", "udp": true}}],
+            "outbounds": [{"protocol": "freedom", "tag": "direct"}]
+          }
+          JSON
+          "$XRAY_BIN" run -test -config xray-smoke.json
+          python - "$XRAY_BIN" <<'PY'
+          import socket
+          import subprocess
+          import sys
+          import time
+          process = subprocess.Popen([sys.argv[1], "run", "-config", "xray-smoke.json"],
+                                     stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+          try:
+              deadline = time.monotonic() + 10
+              while time.monotonic() < deadline and process.poll() is None:
+                  try:
+                      with socket.create_connection(("127.0.0.1", 2180), timeout=.25) as sock:
+                          sock.settimeout(1)
+                          sock.sendall(b"\\x05\\x01\\x00")
+                          if sock.recv(2) != b"\\x05\\x00":
+                              raise RuntimeError("Unexpected Xray SOCKS5 greeting")
+                          print("Xray local SOCKS5 smoke test passed")
+                          break
+                  except OSError:
+                      time.sleep(.1)
+              else:
+                  raise RuntimeError("Xray did not open local SOCKS5 listener")
+          finally:
+              if process.poll() is None:
+                  process.terminate()
+                  try: process.wait(timeout=3)
+                  except subprocess.TimeoutExpired:
+                      process.kill(); process.wait()
           PY
       - name: Render and validate every supported protocol golden config
         run: |

@@ -97,6 +97,7 @@ class ShareLinkParserTest {
         val stream = XrayRenderer.renderOutbound(descriptor)["streamSettings"] as Map<*, *>
         val grpc = stream["grpcSettings"] as Map<*, *>
         assertEquals("tunnel", grpc["serviceName"])
+        assertEquals("grpc.example", grpc["authority"])
         assertEquals(true, grpc["multiMode"])
     }
 

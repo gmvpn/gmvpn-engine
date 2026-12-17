@@ -73,4 +73,31 @@ class ShareLinkParserTest {
         }
         assertEquals("UNSUPPORTED_PROTOCOL", error.code)
     }
+    @Test fun parsesVlessRealityXhttpForXrayFallback() {
+        val descriptor = ShareLinkParser.parseDescriptor(
+            "vless://00000000-0000-0000-0000-000000000001@edge.example:443" +
+                "?security=reality&sni=cdn.example&fp=chrome&pbk=public-key&sid=abcd" +
+                "&type=xhttp&host=cdn.example&path=%2Fedge&mode=packet-up"
+        )
+        assertEquals("xhttp", descriptor["transport"])
+        assertEquals("packet-up", descriptor["mode"])
+        assertEquals("/edge", descriptor["path"])
+        val outbound = XrayRenderer.renderOutbound(descriptor)
+        val stream = outbound["streamSettings"] as Map<*, *>
+        assertEquals("xhttp", stream["network"])
+    }
+
+    @Test fun parsesGrpcAuthorityAndRoutesItToXray() {
+        val descriptor = ShareLinkParser.parseDescriptor(
+            "trojan://synthetic@edge.example:443?security=tls&type=grpc" +
+                "&serviceName=tunnel&authority=grpc.example&mode=multi"
+        )
+        assertEquals("grpc.example", descriptor["authority"])
+        assertEquals("multi", descriptor["mode"])
+        val stream = XrayRenderer.renderOutbound(descriptor)["streamSettings"] as Map<*, *>
+        val grpc = stream["grpcSettings"] as Map<*, *>
+        assertEquals("tunnel", grpc["serviceName"])
+        assertEquals(true, grpc["multiMode"])
+    }
+
 }

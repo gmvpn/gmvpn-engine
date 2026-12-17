@@ -42,6 +42,19 @@ def _stream_settings(d: dict[str, Any], protocol: str) -> dict[str, Any]:
     if transport not in SUPPORTED_TRANSPORTS:
         raise XrayConversionError("UNSUPPORTED_FEATURE", "transport")
 
+    transport_fields = {
+        "tcp": set(),
+        "ws": {"host", "path"},
+        "grpc": {"serviceName"},
+        "httpupgrade": {"host", "path"},
+        "xhttp": {"host", "path", "mode"},
+    }[transport]
+    for key in ("serviceName", "host", "path", "mode"):
+        if key not in transport_fields and _present(d, key):
+            # Generic parsers may retain stale host/path values for raw TCP.
+            if not (transport == "tcp" and key in {"host", "path"}):
+                raise XrayConversionError("UNSUPPORTED_FEATURE", key)
+
     stream: dict[str, Any] = {"network": "raw" if transport == "tcp" else transport,
                               "security": "none"}
     if transport == "ws":

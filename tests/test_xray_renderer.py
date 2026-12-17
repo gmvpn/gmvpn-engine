@@ -47,9 +47,12 @@ class XrayRendererTests(unittest.TestCase):
         outbound = render_outbound({
             "schemaVersion": 1, "protocol": "trojan", "server": "example.com",
             "port": 443, "password": "secret", "security": "tls",
-            "transport": "grpc", "serviceName": "tunnel",
+            "transport": "grpc", "serviceName": "tunnel", "authority": "grpc.example", "mode": "multi",
         })
-        self.assertEqual(outbound["streamSettings"]["grpcSettings"]["serviceName"], "tunnel")
+        grpc = outbound["streamSettings"]["grpcSettings"]
+        self.assertEqual(grpc["serviceName"], "tunnel")
+        self.assertEqual(grpc["authority"], "grpc.example")
+        self.assertTrue(grpc["multiMode"])
 
     def test_shadowsocks(self):
         outbound = render_outbound({

@@ -181,6 +181,17 @@ class SingBoxGoldenTests(unittest.TestCase):
         vless = next(d for d in self.descriptors if d["protocol"] == "vless")
         config = render_config(vless)
         self.assertEqual(config["route"]["final"], "proxy")
+        self.assertEqual(
+            config["route"]["default_domain_resolver"],
+            {"server": "gm-local-dns", "strategy": "prefer_ipv4"},
+        )
+        self.assertEqual(
+            config["dns"],
+            {
+                "servers": [{"type": "local", "tag": "gm-local-dns"}],
+                "final": "gm-local-dns",
+            },
+        )
         self.assertEqual(config["inbounds"][0]["listen"], "127.0.0.1")
         self.assertEqual(config["outbounds"][0]["uuid"], vless["uuid"])
         self.assertTrue(config["log"]["disabled"])

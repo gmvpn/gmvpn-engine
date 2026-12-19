@@ -356,9 +356,19 @@ def render_config(descriptor: dict[str, Any]) -> dict[str, Any]:
             "listen": "127.0.0.1",
             "listen_port": 2080,
         }],
+        "dns": {
+            "servers": [{"type": "local", "tag": "gm-local-dns"}],
+            "final": "gm-local-dns",
+        },
         "outbounds": [
             render_outbound(descriptor),
             {"type": "direct", "tag": "direct"},
         ],
-        "route": {"final": "proxy"},
+        "route": {
+            "default_domain_resolver": {
+                "server": "gm-local-dns",
+                "strategy": "prefer_ipv4",
+            },
+            "final": "proxy",
+        },
     }

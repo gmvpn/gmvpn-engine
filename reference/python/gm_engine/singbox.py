@@ -136,6 +136,7 @@ LEGACY_FIELD_MAP = {
         "sid": "shortId", "spx": "spiderX", "sni": "sni", "flow": "flow",
         "type": "transport", "host": "host", "path": "path",
         "serviceName": "serviceName", "alpn": "alpn", "fp": "fingerprint",
+        "headerType": "headerType", "seed": "seed",
     },
     "vmess": {
         "uuid": "uuid", "aid": "alterId", "cipher": "cipher",

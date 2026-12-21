@@ -72,3 +72,9 @@ The canonical input manifest is `fixtures/extended-protocol-matrix.json`. It is 
 The current manifest contains sanitized examples for VLESS, VMess, Trojan, Shadowsocks, Hysteria v1/v2, TUIC, AnyTLS, ShadowTLS, SOCKS5, HTTP(S), SSH, NaiveProxy, WireGuard endpoint input, MASQUE/Xray, Clash YAML, and native sing-box/Xray JSON.
 
 Backend CI validates converted configs with the pinned sing-box 1.14.9 and Xray 26.10.31 executables. This establishes that the specific fixture's converted schema is accepted by that core version. It does not establish remote-server connectivity, all option combinations, or full Clash policy parity. Unsupported Clash rules/providers/DNS/TUN/listener sections remain fail-closed until a lossless converter and corresponding native-core tests exist.
+
+## Xray auxiliary transports
+
+The strict Xray reference renderer supports the tested VLESS XHTTP and KCP transport mappings. KCP uses an allow-listed `headerType` and preserves the optional `seed`; unsupported header types fail with `UNSUPPORTED_FEATURE`. These descriptors are rejected by the sing-box 1.14.9 renderer and are therefore candidates for the Xray auxiliary core, not for silent sing-box conversion.
+
+The canonical 20-entry matrix includes XHTTP and KCP fallback vectors. CI runs those generated configs through the pinned Xray executable. This does not imply support for every Xray transport or every server-side option.

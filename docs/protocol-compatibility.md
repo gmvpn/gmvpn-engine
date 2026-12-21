@@ -71,7 +71,7 @@ The canonical input manifest is `fixtures/extended-protocol-matrix.json`. It is 
 
 The current manifest contains sanitized examples for VLESS, VMess, Trojan, Shadowsocks, Hysteria v1/v2, TUIC, AnyTLS, ShadowTLS, SOCKS5, HTTP(S), SSH, NaiveProxy, WireGuard endpoint input, MASQUE/Xray, Clash YAML, and native sing-box/Xray JSON.
 
-Backend CI validates converted configs with the pinned sing-box 1.14.9 and Xray 26.10.31 executables. This establishes that the specific fixture's converted schema is accepted by that core version. It does not establish remote-server connectivity, all option combinations, or full Clash policy parity. Unsupported Clash rules/providers/DNS/TUN/listener sections remain fail-closed until a lossless converter and corresponding native-core tests exist.
+Backend CI validates converted configs with the pinned sing-box 1.14.9 and Xray 26.10.31 executables. This establishes that the specific fixture's converted schema is accepted by that core version. It does not establish remote-server connectivity, all option combinations, or full Clash policy parity. Unsupported Clash rule types (including GEOIP/GEOSITE/RULE-SET), providers, DNS/TUN/listener sections, scripts and sub-rules remain fail-closed until lossless converters and corresponding native-core tests exist. Common domain/IP/network/port rules and nested select groups are covered by the matrix.
 
 ## Xray auxiliary transports
 

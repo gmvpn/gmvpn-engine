@@ -120,6 +120,8 @@ def _stream_settings(d: dict[str, Any], protocol: str) -> dict[str, Any]:
             "publicKey": _required(d, "publicKey"),
             "shortId": d.get("shortId") or "",
         }
+        if _present(d, "spiderX"):
+            reality["spiderX"] = d["spiderX"]
         stream["security"] = "reality"
         stream["realitySettings"] = reality
     elif security not in {"none", "auto", ""}:
@@ -141,7 +143,7 @@ def render_outbound(descriptor: dict[str, Any]) -> dict[str, Any]:
 
     shared = {"schemaVersion", "protocol", "server", "port", "security",
               "sni", "fingerprint", "alpn", "insecure", "transport",
-              "host", "path", "serviceName", "authority", "mode", "headerType", "seed", "publicKey", "shortId"}
+              "host", "path", "serviceName", "authority", "mode", "headerType", "seed", "publicKey", "shortId", "spiderX"}
     protocol_fields = {
         "vless": {"uuid", "flow"},
         "vmess": {"uuid", "alterId", "cipher"},

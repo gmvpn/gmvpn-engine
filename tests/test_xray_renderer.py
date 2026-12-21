@@ -95,6 +95,13 @@ class XrayRendererTests(unittest.TestCase):
             render_outbound(descriptor)
         self.assertEqual(error.exception.code, "UNSUPPORTED_FEATURE")
 
+    def test_reality_only_fields_are_rejected_without_reality_security(self):
+        descriptor = dict(self.vless, security="tls", spiderX="/should-not-be-dropped")
+        with self.assertRaises(XrayConversionError) as error:
+            render_outbound(descriptor)
+        self.assertEqual(error.exception.code, "UNSUPPORTED_FEATURE")
+        self.assertEqual(error.exception.field, "reality_fields_without_reality")
+
     def test_singbox_only_protocols_are_not_misrouted_to_xray(self):
         for protocol in ("hysteria2", "shadowsocksr", "tuic"):
             with self.subTest(protocol=protocol):

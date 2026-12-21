@@ -30,6 +30,11 @@ class XrayRendererTests(unittest.TestCase):
         self.assertEqual(stream["realitySettings"]["shortId"], "abcd")
         self.assertEqual(outbound["settings"]["vnext"][0]["users"][0]["flow"], "xtls-rprx-vision")
 
+    def test_vless_reality_spider_x_is_preserved_for_xray_fallback(self):
+        descriptor = dict(self.vless, spiderX="/edge-path")
+        outbound = render_outbound(descriptor)
+        self.assertEqual(outbound["streamSettings"]["realitySettings"]["spiderX"], "/edge-path")
+
     def test_vmess_ws_tls_canonical_descriptor(self):
         outbound = render_outbound({
             "schemaVersion": 1, "protocol": "vmess", "server": "example.com",

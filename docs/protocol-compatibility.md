@@ -64,3 +64,11 @@ The reference renderer creates a single outbound for VLESS, VMess, Trojan, Shado
 Explicitly unsupported fields include Reality `spiderX`, VMess `seed`/unsupported header modes, Trojan fields without a direct sing-box mapping, Hysteria2 certificate pin/verification aliases and legacy congestion strings. These must stay on the Xray path or be separately mapped and validated; they are not discarded.
 
 Golden tests compare parser identities to canonical descriptors and canonical descriptors to sing-box JSON. CI additionally runs the generated configurations through the exact pinned sing-box 1.14.9 `check` command. A successful config check establishes schema/option acceptance only, not server connectivity or Xray parity.
+
+## Cross-project extended protocol matrix
+
+The canonical input manifest is `fixtures/extended-protocol-matrix.json`. It is mirrored into GoatVPN's `:gm-engine` test resources and Backend's `tests/fixtures`; CI compares the files byte-for-byte before running tests. The Android workflow also runs the same manifest through the Probe facade tests.
+
+The current manifest contains sanitized examples for VLESS, VMess, Trojan, Shadowsocks, Hysteria v1/v2, TUIC, AnyTLS, ShadowTLS, SOCKS5, HTTP(S), SSH, NaiveProxy, WireGuard endpoint input, MASQUE/Xray, Clash YAML, and native sing-box/Xray JSON.
+
+Backend CI validates converted configs with the pinned sing-box 1.14.9 and Xray 26.10.31 executables. This establishes that the specific fixture's converted schema is accepted by that core version. It does not establish remote-server connectivity, all option combinations, or full Clash policy parity. Unsupported Clash rules/providers/DNS/TUN/listener sections remain fail-closed until a lossless converter and corresponding native-core tests exist.

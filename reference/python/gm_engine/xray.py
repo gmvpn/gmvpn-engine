@@ -97,6 +97,8 @@ def _stream_settings(d: dict[str, Any], protocol: str) -> dict[str, Any]:
         stream["kcpSettings"] = settings
 
     security = str(d.get("security") or "none").lower()
+    if security != "reality" and any(_present(d, key) for key in ("publicKey", "shortId", "spiderX")):
+        raise XrayConversionError("UNSUPPORTED_FEATURE", "reality_fields_without_reality")
     if security == "tls":
         tls: dict[str, Any] = {}
         if _present(d, "sni"):
@@ -126,8 +128,6 @@ def _stream_settings(d: dict[str, Any], protocol: str) -> dict[str, Any]:
         stream["realitySettings"] = reality
     elif security not in {"none", "auto", ""}:
         raise XrayConversionError("UNSUPPORTED_FEATURE", "security")
-    elif any(_present(d, key) for key in ("publicKey", "shortId", "spiderX")):
-        raise XrayConversionError("UNSUPPORTED_FEATURE", "reality_fields_without_reality")
 
     if protocol == "shadowsocks" and transport != "tcp":
         raise XrayConversionError("UNSUPPORTED_FEATURE", "shadowsocks_transport")

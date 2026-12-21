@@ -43,6 +43,18 @@ class XrayRendererTests(unittest.TestCase):
         self.assertEqual(stream["wsSettings"]["headers"]["Host"], "cdn.example.com")
         self.assertEqual(stream["security"], "tls")
 
+    def test_vless_kcp_header_and_seed_are_preserved(self):
+        outbound = render_outbound({
+            "schemaVersion": 1, "protocol": "vless", "server": "example.com",
+            "port": 443, "uuid": "00000000-0000-0000-0000-000000000003",
+            "security": "none", "transport": "kcp",
+            "headerType": "wechat-video", "seed": "fixture-seed",
+        })
+        stream = outbound["streamSettings"]
+        self.assertEqual(stream["network"], "kcp")
+        self.assertEqual(stream["kcpSettings"]["header"]["type"], "wechat-video")
+        self.assertEqual(stream["kcpSettings"]["seed"], "fixture-seed")
+
     def test_trojan_grpc(self):
         outbound = render_outbound({
             "schemaVersion": 1, "protocol": "trojan", "server": "example.com",

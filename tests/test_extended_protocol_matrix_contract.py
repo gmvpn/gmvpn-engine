@@ -7,7 +7,7 @@ class ExtendedProtocolMatrixContractTests(unittest.TestCase):
     def test_canonical_matrix_has_unique_ids_and_explicit_engine_targets(self):
         path = Path(__file__).parents[1] / "fixtures" / "extended-protocol-matrix.json"
         fixtures = json.loads(path.read_text(encoding="utf-8"))
-        self.assertEqual(23, len(fixtures))
+        self.assertEqual(24, len(fixtures))
         ids = [item["id"] for item in fixtures]
         self.assertEqual(len(ids), len(set(ids)))
         for item in fixtures:

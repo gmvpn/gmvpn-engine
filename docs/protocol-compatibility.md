@@ -77,4 +77,4 @@ Backend CI validates converted configs with the pinned sing-box 1.14.9 and Xray 
 
 The strict Xray reference renderer supports the tested VLESS XHTTP and KCP transport mappings. KCP uses an allow-listed `headerType` and preserves the optional `seed`; unsupported header types fail with `UNSUPPORTED_FEATURE`. These descriptors are rejected by the sing-box 1.14.9 renderer and are therefore candidates for the Xray auxiliary core, not for silent sing-box conversion.
 
-The canonical 20-entry matrix includes XHTTP and KCP fallback vectors. CI runs those generated configs through the pinned Xray executable. This does not imply support for every Xray transport or every server-side option.
+The canonical 22-entry matrix includes XHTTP and KCP fallback vectors. CI runs those generated configs through the pinned Xray executable. This does not imply support for every Xray transport or every server-side option.

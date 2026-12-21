@@ -10,7 +10,7 @@ from typing import Any
 
 ENGINE_VERSION = "26.10.31"
 SUPPORTED_PROTOCOLS = {"vless", "vmess", "trojan", "shadowsocks"}
-SUPPORTED_TRANSPORTS = {"tcp", "ws", "grpc", "httpupgrade", "xhttp"}
+SUPPORTED_TRANSPORTS = {"tcp", "ws", "grpc", "httpupgrade", "xhttp", "kcp"}
 
 
 class XrayConversionError(ValueError):
@@ -48,8 +48,9 @@ def _stream_settings(d: dict[str, Any], protocol: str) -> dict[str, Any]:
         "grpc": {"serviceName", "authority", "mode"},
         "httpupgrade": {"host", "path"},
         "xhttp": {"host", "path", "mode"},
+        "kcp": {"headerType", "seed"},
     }[transport]
-    for key in ("serviceName", "host", "path", "mode"):
+    for key in ("serviceName", "host", "path", "mode", "headerType", "seed"):
         if key not in transport_fields and _present(d, key):
             # Generic parsers may retain stale host/path values for raw TCP.
             if not (transport == "tcp" and key in {"host", "path"}):
@@ -85,6 +86,15 @@ def _stream_settings(d: dict[str, Any], protocol: str) -> dict[str, Any]:
         if _present(d, "mode"):
             settings["mode"] = d["mode"]
         stream["xhttpSettings"] = settings
+    elif transport == "kcp":
+        header_type = str(d.get("headerType") or "none").strip().lower()
+        supported_headers = {"none", "srtp", "utp", "wechat-video", "dtls", "wireguard"}
+        if header_type not in supported_headers:
+            raise XrayConversionError("UNSUPPORTED_FEATURE", "headerType")
+        settings = {"header": {"type": header_type}}
+        if _present(d, "seed"):
+            settings["seed"] = d["seed"]
+        stream["kcpSettings"] = settings
 
     security = str(d.get("security") or "none").lower()
     if security == "tls":
@@ -131,7 +141,7 @@ def render_outbound(descriptor: dict[str, Any]) -> dict[str, Any]:
 
     shared = {"schemaVersion", "protocol", "server", "port", "security",
               "sni", "fingerprint", "alpn", "insecure", "transport",
-              "host", "path", "serviceName", "authority", "mode", "publicKey", "shortId"}
+              "host", "path", "serviceName", "authority", "mode", "headerType", "seed", "publicKey", "shortId"}
     protocol_fields = {
         "vless": {"uuid", "flow"},
         "vmess": {"uuid", "alterId", "cipher"},
